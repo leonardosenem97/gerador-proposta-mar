@@ -1,0 +1,1326 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Gerador de proposta · MAR</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* =====================================================================
+   Gerador de proposta comercial · MAR (Padrão Oficial MAR)
+   Arquivo único: abre direto do disco, no celular ou no computador.
+   A última página é o "Quadro-resumo de contratação" lido pelo AGE.
+   ===================================================================== */
+:root{
+  --rosa:#F42966; --preto:#111; --texto:#333; --cinza:#4e4e4e; --cinza2:#777; --cinza3:#8a8a8a;
+  --linha:#dedede; --fundo-nota:#fafafa; --fundo-form:#EDEDED;
+  --fonte:"Inter","Inter Display",system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box}
+html,body{margin:0;padding:0}
+body{font-family:var(--fonte);color:var(--preto);background:var(--fundo-form);-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+
+/* ---------------------------- formulário ---------------------------- */
+.app{max-width:880px;margin:0 auto;padding:0 14px 120px}
+.cab{position:sticky;top:0;z-index:20;background:var(--fundo-form);padding:14px 0 10px;border-bottom:1px solid #d6d6d6;margin-bottom:14px}
+.cab .marca{display:flex;align-items:center;gap:10px}
+.cab h1{font-size:19px;margin:0;letter-spacing:-.02em}
+.cab h1 small{display:block;font-size:12px;font-weight:500;color:var(--cinza2);letter-spacing:0}
+.acoes{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.btn{appearance:none;border:1px solid #bdbdbd;background:#fff;border-radius:10px;padding:10px 14px;min-height:44px;font-size:15px;font-weight:600;cursor:pointer}
+.btn:hover{border-color:#888}
+.btn.prim{background:var(--preto);border-color:var(--preto);color:#fff}
+.btn.rosa{background:var(--rosa);border-color:var(--rosa);color:#fff}
+.btn.peq{min-height:36px;padding:6px 10px;font-size:13px}
+.btn.lnk{border-color:transparent;background:transparent;text-decoration:underline;padding-left:4px;padding-right:4px}
+.btn:disabled{opacity:.5;cursor:default}
+details.bloco{background:#fff;border-radius:14px;margin:0 0 12px;border:1px solid #dcdcdc;overflow:hidden}
+details.bloco>summary{list-style:none;cursor:pointer;padding:16px 18px;font-weight:700;font-size:16px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+details.bloco>summary::-webkit-details-marker{display:none}
+details.bloco>summary::after{content:"+";font-size:22px;font-weight:400;color:var(--cinza2)}
+details.bloco[open]>summary::after{content:"–"}
+details.bloco>summary .sub{font-weight:500;font-size:12px;color:var(--cinza2);display:block;margin-top:2px}
+.corpo{padding:0 18px 18px}
+.grade{display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
+.c1{grid-column:span 1}.c2{grid-column:span 2}.c3{grid-column:span 3}.c4{grid-column:span 4}.c5{grid-column:span 5}.c6{grid-column:span 6}
+@media (max-width:640px){.grade{grid-template-columns:repeat(2,1fr)}.c1{grid-column:span 1}.c2,.c3,.c4,.c5,.c6{grid-column:span 2}}
+label.campo{display:flex;flex-direction:column;gap:5px;font-size:13px;font-weight:600;color:#444}
+label.campo .obr{color:var(--rosa)}
+label.campo input,label.campo select,label.campo textarea{width:100%;border:1px solid #c9c9c9;border-radius:10px;padding:11px 12px;font-size:16px;font-weight:400;background:#fff;min-height:46px;color:var(--preto)}
+label.campo textarea{min-height:96px;resize:vertical;line-height:1.45}
+label.campo input:focus,label.campo select:focus,label.campo textarea:focus{outline:2px solid var(--preto);outline-offset:0;border-color:var(--preto)}
+label.campo.erro input,label.campo.erro select,label.campo.erro textarea{border-color:var(--rosa);background:#fff5f8}
+label.campo .ajuda{font-weight:400;color:var(--cinza2);font-size:12px}
+.linha-btn{display:flex;gap:8px;align-items:flex-end}
+.linha-btn>label{flex:1}
+.cartao{border:1px solid #e2e2e2;border-radius:12px;padding:12px;margin:0 0 10px;background:#fcfcfc}
+.cartao .topo-cartao{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;font-size:13px;font-weight:700;color:var(--cinza)}
+.cartao .topo-cartao .bts{display:flex;gap:4px}
+.status{font-size:13px;margin-top:6px;color:var(--cinza)}
+.status.ok{color:#11743c}.status.falha{color:#b0003a}
+.total-itens{font-size:15px;margin:6px 0 12px;padding:10px 12px;background:#f4f4f4;border-radius:10px}
+.total-itens b{font-size:17px}
+.dica{font-size:13px;color:var(--cinza);background:#f6f6f6;border-radius:10px;padding:10px 12px;margin:0 0 12px;line-height:1.45}
+.msgs{background:#fff;border:2px solid var(--rosa);border-radius:14px;padding:12px 16px;margin:0 0 14px}
+.msgs h3{margin:4px 0 8px;font-size:15px}
+.msgs ul{margin:0;padding-left:18px}
+.msgs li{margin:4px 0;font-size:14px}
+.msgs li.atencao{color:#7a5a00}
+.msgs li a{color:inherit;cursor:pointer;text-decoration:underline}
+.oculto{display:none!important}
+.modelos{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:0 0 12px}
+.modelo{appearance:none;text-align:left;border:2px solid #d0d0d0;background:#fff;border-radius:14px;padding:14px 16px;cursor:pointer;display:flex;flex-direction:column;gap:3px;font-size:16px}
+.modelo span{font-size:12.5px;color:var(--cinza2)}
+.modelo.sel{border-color:var(--preto);box-shadow:inset 0 0 0 1px var(--preto)}
+.modelo.sel b::before{content:"● ";color:var(--rosa)}
+.grupo-prod h5{margin:12px 0 6px;font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--cinza2)}
+label.prod{display:grid;grid-template-columns:26px 1fr auto;align-items:center;gap:8px;padding:11px 12px;border:1px solid #e0e0e0;border-radius:10px;margin:0 0 6px;cursor:pointer;font-size:15px;background:#fff}
+label.prod input{width:20px;height:20px;accent-color:var(--rosa)}
+label.prod .pv{font-size:13.5px;color:var(--cinza);white-space:nowrap}
+label.prod.sel{border-color:var(--rosa);background:#fff5f8}
+details.outros,details.mais-item{margin-top:10px}
+details.outros>summary,details.mais-item>summary{cursor:pointer;font-size:14px;font-weight:600;color:var(--cinza);padding:6px 0}
+.barra-celular{display:none}
+@media (max-width:640px){
+  .cab{position:static}
+  .cab h1{font-size:17px}
+  .acoes .btn{min-height:40px;padding:8px 11px;font-size:14px}
+  .acoes [data-acao="gerar"]{display:none}
+  .barra-celular{display:flex;position:fixed;left:0;right:0;bottom:0;z-index:30;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));background:rgba(237,237,237,.96);border-top:1px solid #d0d0d0}
+  .barra-celular .btn{flex:1}
+  .corpo{padding:0 12px 14px}
+  details.bloco>summary{padding:14px}
+}
+.toast{position:fixed;left:50%;bottom:18px;transform:translateX(-50%);background:var(--preto);color:#fff;padding:10px 16px;border-radius:10px;font-size:14px;z-index:99;opacity:0;transition:opacity .2s;pointer-events:none;max-width:90vw}
+.toast.ver{opacity:1}
+dialog{border:none;border-radius:14px;padding:18px;max-width:520px;width:92vw}
+dialog::backdrop{background:rgba(0,0,0,.4)}
+dialog ul{list-style:none;padding:0;margin:10px 0}
+dialog li{display:flex;gap:8px;align-items:center;justify-content:space-between;border-bottom:1px solid #eee;padding:8px 0;font-size:14px}
+
+/* ------------------------- prévia / proposta ------------------------ */
+.barra-previa{position:sticky;top:0;z-index:20;background:var(--preto);color:#fff;padding:10px 14px;display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.barra-previa .btn{background:#fff;color:var(--preto);border-color:#fff}
+.barra-previa .btn.rosa{background:var(--rosa);color:#fff;border-color:var(--rosa)}
+.barra-previa .aviso{flex-basis:100%;font-size:13px;color:#ffd3df}
+#previa{background:#bdbdbd;min-height:100vh;overflow-x:hidden}
+#documento{padding:16px 0 40px;display:flex;flex-direction:column;align-items:center;gap:16px}
+
+.pagina{position:relative;width:810px;height:1440px;overflow:hidden;background:#fff;color:var(--preto);font-family:var(--fonte);zoom:var(--z,1);box-shadow:0 2px 14px rgba(0,0,0,.18)}
+.pagina .rodape{position:absolute;left:66px;right:66px;bottom:40px;height:90px;border-top:1px solid #eee;display:flex;justify-content:space-between;align-items:flex-end;padding-bottom:16px}
+.pagina .rodape .site{font-size:13.5px;color:var(--cinza2)}
+.pagina .topo{position:absolute;left:66px;right:66px;top:64px;display:flex;justify-content:space-between;align-items:flex-start}
+.pagina .topo .rot{font-size:12px;letter-spacing:.32em;color:var(--cinza2);text-transform:uppercase;padding-top:4px}
+.simbolo{width:14px;height:28px;display:block}
+.pagina .conteudo{position:absolute;left:66px;right:66px;top:188px;bottom:150px}
+.pagina.vazou{outline:6px solid var(--rosa)}
+
+.rotulo-secao{font-size:13.5px;font-weight:700;letter-spacing:.18em;text-transform:uppercase;color:var(--rosa);margin:0 0 18px}
+.tit{font-size:48px;line-height:1.08;letter-spacing:-.045em;margin:0 0 22px;font-weight:400}
+.tit b{font-weight:800;display:block}
+.tit span{display:block;font-weight:400}
+.lead{font-size:20.5px;line-height:1.5;color:var(--cinza);margin:0 0 26px}
+.txt p{font-size:17.5px;line-height:1.55;color:var(--texto);margin:0 0 18px}
+.txt ul{margin:0 0 18px;padding-left:20px}
+.txt li{font-size:17px;line-height:1.5;color:var(--texto);margin:0 0 8px}
+.txt li::marker{color:var(--rosa)}
+.itens{border-top:1px solid var(--linha);margin:0 0 22px}
+.itens .it{display:grid;grid-template-columns:62px 1fr;padding:18px 0;border-bottom:1px solid var(--linha)}
+.itens.sem-marca .it{grid-template-columns:1fr}
+.itens .it .m{font-size:14px;font-weight:700;color:var(--rosa);padding-top:2px}
+.itens .it h4{font-size:18.5px;font-weight:700;margin:0 0 6px;letter-spacing:-.01em}
+.itens .it p{font-size:16.5px;line-height:1.5;color:var(--texto);margin:0}
+.itens.compacto .it{padding:13px 0}
+.nota{background:var(--fundo-nota);border-left:3px solid var(--rosa);padding:16px 20px;font-size:17px;line-height:1.5;color:var(--texto);margin:0 0 22px}
+.nota p{margin:0 0 8px}.nota p:last-child{margin:0}
+.obs{font-size:15px;line-height:1.5;color:var(--cinza2);margin:0 0 20px}
+
+/* capa */
+.capa .slogan{position:absolute;left:66px;right:66px;top:285px}
+.capa .slogan .tit{font-size:63px;letter-spacing:-.05em}
+.capa .selo{display:inline-block;border:2px solid var(--rosa);color:var(--rosa);font-weight:700;letter-spacing:.16em;font-size:17px;padding:13px 20px;margin-top:30px}
+.capa .prog{position:absolute;left:66px;right:66px;top:790px}
+.capa .prog h2{font-size:46px;font-weight:800;letter-spacing:-.05em;margin:0 0 10px}
+.capa .prog .sub{font-size:25px;color:#222;margin:0 0 18px}
+.capa .prog .fr{font-size:17.5px;color:var(--cinza);line-height:1.5;margin:0 0 16px;max-width:540px}
+.capa .prog .ci{font-size:15px;color:var(--cinza2);letter-spacing:.06em;margin:0 0 22px}
+.capa .prog .num{font-size:15px;color:var(--cinza);margin:0}
+.capa .prog .num b{color:var(--preto)}
+
+/* investimento */
+.inv-rot{font-size:14px;letter-spacing:.18em;text-transform:uppercase;color:var(--cinza2);margin:8px 0 6px}
+.inv-valor{font-size:80px;font-weight:800;letter-spacing:-.06em;line-height:1.05;margin:0 0 22px}
+.inv-tab{border-top:1px solid var(--linha);margin:0 0 18px}
+.inv-tab .l{display:flex;justify-content:space-between;gap:20px;padding:17px 0;border-bottom:1px solid var(--linha);font-size:17.5px;color:var(--texto)}
+.inv-tab .l b{white-space:nowrap;color:var(--preto)}
+.inv-tab .l.t{font-weight:700;color:var(--preto)}
+
+/* convite */
+.contato{border:1px solid var(--linha);padding:22px 24px;margin:6px 0 26px}
+.contato .r{font-size:12.5px;font-weight:700;letter-spacing:.18em;color:var(--rosa);margin:0 0 12px}
+.contato p{margin:0 0 4px;font-size:16px}
+.assinatura-mar{margin-top:10px}
+.assinatura-mar b{display:block;font-size:20px;letter-spacing:.06em}
+.assinatura-mar span{font-size:15px;color:var(--cinza)}
+
+/* quadro-resumo: sem espaçamento entre letras, para o AGE ler o texto */
+.quadro .conteudo{top:140px;bottom:140px}
+.quadro .q-titulo{font-size:13px;font-weight:700;color:var(--rosa);margin:0 0 14px;letter-spacing:0}
+.quadro .tit{font-size:38px;margin:0 0 10px}
+.quadro .lead{font-size:14.5px;margin:0 0 14px}
+.qb{border-top:1px solid var(--linha);padding:9px 0 6px}
+.qb h3{font-size:12px;font-weight:800;color:var(--preto);margin:0 0 4px;letter-spacing:0}
+.ql{font-size:12.5px;line-height:1.55;margin:0;white-space:nowrap;overflow:hidden;color:var(--preto)}
+.ql .r{color:var(--cinza2)}
+
+.inv-tab.compacto .l{padding:10px 0;font-size:15.5px}
+.quadro.denso .tit{font-size:30px;margin:0 0 6px}
+.quadro.denso .lead{font-size:13px;margin:0 0 8px}
+.quadro.denso .qb{padding:6px 0 3px}
+.quadro.denso .ql{font-size:11.5px;line-height:1.42}
+.quadro.muito .conteudo{top:120px;bottom:132px}
+.quadro.muito .tit{font-size:24px;margin:0 0 4px}
+.quadro.muito .lead{display:none}
+.quadro.muito .qb{padding:4px 0 2px}
+.quadro.muito .qb h3{font-size:10.5px;margin:0 0 1px}
+.quadro.muito .ql{font-size:10.5px;line-height:1.3}
+.inv-tab.muito .l{padding:6px 0;font-size:13.5px}
+.inv-valor.menor{font-size:58px;margin:0 0 12px}
+@media screen and (max-width:860px){ #documento{gap:10px;padding:10px 0 30px} }
+
+/* ------------------------------ impressão ---------------------------- */
+@page{size:810px 1440px;margin:0}
+@media print{
+  html,body{background:#fff}
+  .app,.barra-previa,.barra-celular,.toast,dialog{display:none!important}
+  #previa{background:#fff;min-height:0}
+  #documento{padding:0;gap:0;display:block}
+  .pagina{zoom:1!important;box-shadow:none;break-after:page;page-break-after:always;outline:none!important;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .pagina:last-child{break-after:auto;page-break-after:auto}
+}
+</style>
+</head>
+<body>
+
+<!-- ============================== FORMULÁRIO ============================== -->
+<div class="app" id="app">
+  <div class="cab">
+    <div class="marca">
+      <svg class="simbolo" viewBox="0 0 14 28" aria-hidden="true"><path d="M7 1.5 12.5 12.5H1.5Z M1.5 15.5H12.5L7 26.5Z" fill="none" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>
+      <h1>Gerador de proposta <small>Padrão Oficial MAR · com quadro-resumo para o AGE</small></h1>
+    </div>
+    <div class="acoes">
+      <button class="btn rosa" data-acao="gerar">Gerar proposta</button>
+      <button class="btn" data-acao="salvar">Salvar rascunho</button>
+      <button class="btn" data-acao="abrir">Rascunhos</button>
+      <button class="btn" data-acao="exportar">Exportar .json</button>
+      <button class="btn" data-acao="importar">Importar .json</button>
+      <button class="btn lnk" data-acao="nova">Nova proposta</button>
+      <button class="btn lnk" data-acao="exemplo">Exemplo AVA</button>
+      <input type="file" id="arquivo-json" accept=".json,application/json" class="oculto">
+    </div>
+  </div>
+  <div id="mensagens"></div>
+  <div id="formulario"></div>
+</div>
+
+<!-- ================================ PRÉVIA ================================ -->
+<div id="previa" class="oculto">
+  <div class="barra-previa">
+    <button class="btn" data-acao="voltar">← Voltar ao formulário</button>
+    <button class="btn rosa" data-acao="imprimir">Imprimir / Salvar PDF</button>
+    <span class="aviso" id="aviso-previa"></span>
+  </div>
+  <div id="documento"></div>
+</div>
+
+<div class="barra-celular" id="barra-celular"><button class="btn" data-acao="salvar">Salvar</button><button class="btn rosa" data-acao="gerar">Gerar proposta</button></div>
+
+<dialog id="dlg-rascunhos">
+  <h3 style="margin:0">Rascunhos salvos neste aparelho</h3>
+  <ul id="lista-rascunhos"></ul>
+  <button class="btn" data-acao="fechar-dlg">Fechar</button>
+</dialog>
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+/* =======================================================================
+   Modelo de dados
+   ======================================================================= */
+const FUNCOES = ["Contratante", "Contratada", "Representante legal", "Testemunha", "Fiador"];
+const FORMAS = ["Boleto", "PIX", "Transferência"];
+const CHAVE_ATUAL = "mar-proposta:atual";
+const CHAVE_LISTA = "mar-proposta:rascunhos";
+const CHAVE_PADROES = "mar-proposta:padroes";
+
+/** Catálogo de produtos. O código tem de ser igual ao do cadastro de Produtos do AGE.
+ *  valor = valor de cada parcela; o preço de tabela é parcelas × valor. */
+const CATALOGO = [
+  { grupo: "Programa integrado", modelo: "completo", itens: [
+    { codigo: "PROG-INT-6M", nome: "Programa Integrado — ciclo inaugural de 6 meses", cobranca: "Mensal", parcelas: 6, valor: 13460, desc: "Brand Intelligence, GPD e mentoria, operação de canais, videocast e fotografia, com direção da MAR." },
+    { codigo: "SITE-ONEPAGE", nome: "Implantação de site institucional", cobranca: "Pontual", parcelas: 2, valor: 2620, desc: "Site onepage responsivo em WordPress, com arquitetura, narrativa e orientação à conversão." }] },
+  { grupo: "Produtos pra você", modelo: "simplificado", itens: [
+    { codigo: "DESSABOTAMENTO", nome: "Dessabotamento Total", valor: 179.90, desc: "É uma experiência de alto impacto para quem está travado em suas ações." },
+    { codigo: "ASCENSAO", nome: "Programa de Ascensão da MAR", valor: 7540, desc: "É para quem está entrando no novo mundo de negócios conscientes." },
+    { codigo: "TRAMPOLIN", nome: "Trampolin – Mentoria personalizada da MAR", valor: 3770, desc: "É para profissionais e empresas em transição de modelo e mentalidade." },
+    { codigo: "PREMUNICAO", nome: "Premunição", valor: 955, desc: "É uma mentoria ágil e acessível para profissionais que buscam se (re)inventar, enfrentar crises e empreenderem seus futuros." },
+    { codigo: "VETORIA", nome: "Vetoria", valor: 300, desc: "É a consultoria pontual (vetor A ao B) com nossos designers de negócios do futuro para validar produtos em desenvolvimento." },
+    { codigo: "CURSO-CONTEUDO", nome: "Curso de produção de conteúdo inteligente", valor: 1222.22, desc: "Usa ferramentas de design thinking para simplificar o processo de criação." }] },
+  { grupo: "Produtos pro seu negócio", modelo: "simplificado", itens: [
+    { codigo: "ALFAIATA", nome: "Alfaiata", valor: 6060, desc: "A partir da sua maior potência, nossa CEO Mar Bueno te orienta e cocria com você o info-produto ideal para o seu momento em até 45 dias." },
+    { codigo: "BMC", nome: "Business Model Canvas", valor: 1888.88, desc: "Aprenda a aplicar a ferramenta com visão futurista e humanizada do mercado." },
+    { codigo: "PRECIFICACAO-5D", nome: "Precificação na 5ª Dimensão", valor: 1546, desc: "Metodologia avançada para precificação de produtos e serviços conscientes com impacto multidimensional." },
+    { codigo: "LANCAMENTO-1-1000", nome: "Lançamento 1/1000", valor: 888.88, desc: "Diretrizes de lançamento com base em estratégias inteligentes e humanizadas que não massificam sua marca." },
+    { codigo: "PACK-MARCA-FUTURO", nome: "Pack Marca do Futuro", valor: 8888.88, desc: "Pacote de Criação Vanguarda: estratégia, 60 postagens, conteúdo inteligência." },
+    { codigo: "DIVA-MARCA", nome: "Divã de Marca", valor: 1111.11, desc: "Análise de posicionamento da sua marca frente a um novo mercado repleto de prosumers com outros comportamentos de compra." },
+    { codigo: "DA-UM-VAI", nome: "Dá um Vai no seu Negócio", valor: 1555.55, desc: "Ative um plano de ação consciente, estratégico e inteligente para tracionar seu negócio AGORA com a MAR." },
+    { codigo: "NEGOCIO-PRO-MUNDO", nome: "Negócio pro Mundo", valor: 2444, desc: "O primeiro pré-natal de negócios do mercado para quem está grávida de uma ideia ou quase parindo uma marca." }] },
+  { grupo: "Pra novos mercados", modelo: "simplificado", itens: [
+    { codigo: "LIS", nome: "L.I.S. – Laboratório de Inteligência Social da MAR", valor: 1666.66, desc: "Diretrizes de lançamento com base em pesquisas inteligentes e humanizadas que não massificam sua marca." },
+    { codigo: "HARPIA", nome: "Harpia – Estratégia de Negócios para a Vanguarda", valor: 888.88, desc: "Desenho de estratégias para transição de mercados para negócios e marcas que estão entrando em novos nichos." },
+    { codigo: "FISSAO", nome: "Fissão – Desdobre sua Melhor Realidade", valor: 777.77, desc: "REAL PORTAL ancorado no agora para facilitar ainda mais a trilha de quem segue com consciência a automestria." },
+    { codigo: "MEU-1-PODCAST", nome: "Meu 1º Podcast", valor: 2555, desc: "Grave com a Mar seu primeiro podcast e compartilhe com o mundo todo seu conhecimento e visão." },
+    { codigo: "RECONTRATE", nome: "Recontrate", valor: 3221, desc: "Nosso treinamento humanizado para seu time se reconectar com a missão do seu negócio e evitar o turnover." },
+    { codigo: "SAL", nome: "SAL – Suporte ao Artista Local", valor: 1800, desc: "Consultoria Criativa para artistas em expansão. Negócios, carreira, comunicação e inovação exclusivo para coletivos de todo o país." }] },
+];
+const PRODUTOS = {};
+CATALOGO.forEach((g) => g.itens.forEach((p) => { PRODUTOS[p.codigo] = Object.assign({ cobranca: "Pontual", parcelas: 1 }, p, { grupo: g.grupo, modelo: g.modelo }); }));
+const valorTxt = (n) => (Math.round(n * 100) / 100).toFixed(2).replace(".", ",").replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+/** Item da proposta a partir do catálogo (preço de tabela guardado para recalcular parcelas). */
+function itemDoCatalogo(codigo) {
+  const p = PRODUTOS[codigo];
+  return { codigo: p.codigo, nome: p.nome, cobranca: p.cobranca, parcelas: String(p.parcelas), valor: valorTxt(p.valor), desc: p.desc, tabela: Math.round(p.parcelas * p.valor * 100) / 100, auto: true };
+}
+
+/** Padrões da MAR guardados neste aparelho (valem para toda proposta nova). */
+function padroesSalvos() { try { return JSON.parse(localStorage.getItem(CHAVE_PADROES) || "null"); } catch (_) { return null; } }
+
+const hojeIso = () => { const d = new Date(); return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 10); };
+const clone = (o) => JSON.parse(JSON.stringify(o));
+let seq = 0;
+const novoId = () => "s" + Date.now().toString(36) + (seq++);
+
+/** Seções-base (textos da proposta AVA como ponto de partida). {cliente} vira o nome fantasia. */
+function secoesBase() {
+  const s = (o) => Object.assign({ id: novoId(), tipo: "texto", incluir: true, numerada: true, rotulo: "", topo: "", t1: "", t2: "", lead: "", texto: "", itens: [], numerar: false, nota: "", obs: "", usarFrentes: false, condAuto: false, rotuloValor: "" }, o);
+  return [
+    s({ numerada: false, rotulo: "A premissa", topo: "Inteligência de marca", t1: "Uma marca que já", t2: "nasce com estrutura.",
+      lead: "A {cliente} já passou pela etapa de Alma de Marca. O próximo movimento é transformar essa inteligência em presença pública, repertório audiovisual e uma casa digital própria.",
+      texto: "A etapa Alma de Marca definiu fundamentos, linguagem e direção. Agora, a continuidade com a MAR preserva o patrimônio já construído e evita reiniciar a interpretação da marca a cada fornecedor.\n\nA inteligência que participou da origem da {cliente} conduz agora sua expressão pública, com continuidade conceitual, rigor criativo e capacidade de execução.",
+      nota: "A MAR reúne, sob a direção de Marcela Rodrigues Bueno (Mar), 25 anos de experiência de mercado, consultoria de Brand Intelligence e know-how em produção digital e audiovisual." }),
+    s({ rotulo: "O programa", topo: "Inteligência de marca", t1: "Um só núcleo.", t2: "Muitas frentes conectadas.",
+      lead: "Um programa integrado de evolução da marca, com direção estratégica e operação coordenada pela MAR.",
+      usarFrentes: true, numerar: true,
+      nota: "Sob direção de Marcela Rodrigues Bueno (Mar), a MAR reúne 25 anos de experiência de mercado, consultoria em Brand Intelligence e know-how em produção digital e audiovisual." }),
+    s({ rotulo: "Brand Intelligence + GPD", topo: "Estrutura recorrente", t1: "Presença com", t2: "consistência editorial.",
+      lead: "Consultoria, mentoria e direção estratégica integradas ao GPD: posicionamento traduzido em escolhas, narrativas e prioridades.",
+      itens: [
+        { m: "", t: "4 Reels / mês", d: "Pauta, roteiro, edição de vídeos curtos de até 90 segundos, legendagem e copy. Podem derivar do videocast, sem substituir os episódios completos." },
+        { m: "", t: "4 estáticos / mês", d: "Conceito, texto, arte final, legenda e CTA." },
+        { m: "", t: "2 carrosséis / mês", d: "Até 8 lâminas por peça, incluindo roteiro, design e legenda." },
+        { m: "", t: "1 Plano Tático / mês", d: "Eixos editoriais, calendário, prioridades, campanhas ordinárias e alinhamento de canais." }],
+      nota: "Princípio da operação: um único núcleo de direção conecta conteúdo, site e videocast para reduzir fragmentação entre fornecedores e retrabalho." }),
+    s({ rotulo: "Governança e canais", topo: "Operação editorial", t1: "Uma operação", t2: "que sustenta a marca.",
+      lead: "Profissional de social media dedicado à rotina da {cliente}, sob direção da MAR, para manter ritmo e responsabilidade definidos.",
+      numerar: true, itens: [
+        { m: "", t: "Planejamento", d: "Plano Tático + Caderno Editorial enviados para primeira aprovação da {cliente}." },
+        { m: "", t: "Produção visual", d: "Peças criadas no Canva, com comentários e validações concentrados no próprio design." },
+        { m: "", t: "Revisão e publicação", d: "A MAR faz a revisão final e a operação dedicada publica as peças aprovadas. O Canva aprovado prevalece como versão final da peça e da legenda." }],
+      texto: "- Publicação das peças aprovadas em até 2 canais prioritários, com adaptações técnicas simples, sem novas peças por canal.\n- Conferência de calendário, links, capas, marcações e descrições.\n- Triagem de comentários e mensagens em dias úteis, encaminhando demandas sensíveis ou comerciais à equipe da {cliente}, sem SAC integral.\n- Acompanhamento mensal de indicadores e relatório executivo sintético." }),
+    s({ rotulo: "Núcleo de videocast", topo: "Produção autoral", t1: "Conversas que", t2: "ganham permanência.",
+      lead: "Quatro episódios mensais em estúdio. O videocast aprofunda temas; os Reels ampliam a descoberta; o site reúne o repertório.",
+      itens: [
+        { m: "", t: "Concepção editorial", d: "Linha de pauta, títulos, perguntas-guia, briefing de convidados e cronograma de gravação." },
+        { m: "", t: "Direção e coordenação", d: "Até 2 sessões mensais de gravação, com alinhamento editorial do estúdio e conferência do material." },
+        { m: "", t: "Pós-produção", d: "4 episódios finalizados de até 30 minutos cada, com edição narrativa, abertura e encerramento simples, revisão e 1 capa por episódio." },
+        { m: "", t: "Distribuição", d: "Título, sinopse, descrição e organização para publicação em até 2 plataformas prioritárias." }],
+      nota: "O estúdio, a captação multicâmera, o áudio, a operação técnica e a infraestrutura são serviços de terceiros, sujeitos a cotação e reserva próprias." }),
+    s({ rotulo: "Direção visual viva", topo: "Fotografia de presença", t1: "Imagens que", t2: "pertencem à {cliente}.",
+      lead: "Uma sessão profissional mensal para construir repertório visual original: pessoas, encontros, bastidores, retratos e ambientes.",
+      itens: [
+        { m: "", t: "1 sessão / mês", d: "Até 2 horas, em Belo Horizonte ou local previamente acordado." },
+        { m: "", t: "Até 20 fotografias / mês", d: "Briefing visual, coordenação do profissional, seleção e tratamento básico das imagens." },
+        { m: "", t: "Produção alinhada à marca", d: "Direção criativa coerente com os códigos e a dimensão humana da {cliente}." }],
+      nota: "Fotografia profissional contemplada na verba estimada; locação, maquiagem, figurino, deslocamentos especiais e retoques avançados ficam à parte.",
+      obs: "No videocast, gravações extraordinárias, legendagem integral, transcrição revisada, cortes adicionais, motion complexo, cenários personalizados e convidados remunerados também exigem orçamento específico." }),
+    s({ rotulo: "Site institucional", topo: "Infraestrutura de marca", t1: "Uma casa digital", t2: "para a inteligência.",
+      lead: "Implantação de site onepage responsivo em WordPress, preparado para apresentar a {cliente} e organizar acervo, conexões e oportunidades.",
+      itens: [
+        { m: "", t: "O que está incluído", d: "Briefing, mapa de navegação, copy institucional de até 7 seções, design responsivo, desenvolvimento em WordPress, formulário simples, SEO técnico básico e orientação de lançamento." },
+        { m: "", t: "O que fica para outra etapa", d: "Portal de conteúdo, e-commerce, área de membros, cursos, páginas adicionais, CRM e integrações complexas. Domínio, hospedagem, licenças e plugins pagos não estão contemplados." }],
+      nota: "Prazo estimado: até 45 dias úteis a partir do briefing aprovado, materiais, acessos, definição da plataforma e pagamento inicial. Inclui 2 rodadas de ajustes e 30 dias de correção de falhas técnicas após a entrega." }),
+    s({ rotulo: "Roteiro de implantação", topo: "Mapa operacional", t1: "Seis meses.", t2: "Uma evolução contínua.",
+      lead: "Cada mês consolida decisões, produção e aprendizados para a próxima etapa.",
+      itens: [
+        { m: "M1", t: "Implantação", d: "Onboarding, governança editorial, calendário, definição do videocast, produção inaugural e arquitetura do site." },
+        { m: "M2", t: "Rotina e lançamento", d: "Produção editorial e audiovisual, conclusão prevista do site, fotografia e primeiros indicadores." },
+        { m: "M3", t: "Ajustes baseados em dados", d: "Linguagem, formatos e integração entre videocast, redes e site." },
+        { m: "M4", t: "Aprofundamento", d: "Territórios editoriais e testes de conversão responsável." },
+        { m: "M5", t: "Consolidação", d: "Séries, repertório e possíveis conexões com eventos, educação e comunidade." },
+        { m: "M6", t: "Avaliação e próximos passos", d: "Relatório do ciclo, diagnóstico, recomendações e proposta de evolução contratual." }] }),
+    s({ rotulo: "Mentoria e inteligência", topo: "Desenvolvimento estratégico", t1: "Estratégia que", t2: "acompanha decisões.",
+      lead: "Conduzida pessoalmente por Mar, a mentoria integra a frente de Brand Intelligence e GPD: marca e negócio evoluindo juntos.",
+      numerar: true, itens: [
+        { m: "", t: "Inteligência de marca", d: "Posicionamento, diferenciação, coerência narrativa, arquitetura de ofertas e percepção de valor." },
+        { m: "", t: "Negócios conscientes", d: "Propósito, modelo de negócio, relações de valor, sustentabilidade econômica, jornada do cliente e prioridades de crescimento." },
+        { m: "", t: "Inovação e territórios híbridos", d: "Conexões entre áreas, mercados, tecnologias e linguagens; hipóteses de produtos, serviços e experiências." }],
+      nota: "Formato: 1 encontro mensal de até 90 minutos; no máximo 6 encontros e 9 horas no ciclo. Inclui orientação, recomendações e síntese objetiva dos encaminhamentos." }),
+    s({ rotulo: "A jornada de inteligência", topo: "Mentoria aplicada", t1: "Uma pauta viva.", t2: "Seis momentos orientativos.",
+      numerar: true, itens: [
+        { m: "", t: "Diagnóstico e prioridades", d: "Leitura do momento da {cliente} e identificação das decisões mais relevantes." },
+        { m: "", t: "Posicionamento e valor", d: "Aprimoramento da proposta de valor e do discurso da marca." },
+        { m: "", t: "Negócios conscientes", d: "Relações de valor, sustentabilidade e jornada do cliente." },
+        { m: "", t: "Territórios híbridos", d: "Novas conexões e possibilidades de inovação." },
+        { m: "", t: "Critérios de experimentação", d: "Priorização e avaliação de hipóteses." },
+        { m: "", t: "Aprendizados e evolução", d: "Leitura do ciclo e próximos movimentos estratégicos." }],
+      nota: "A pauta pode evoluir conforme maturidade e necessidades da {cliente}. Horas não utilizadas não se acumulam." }),
+    s({ tipo: "investimento", rotulo: "Investimento global", topo: "Composição financeira", t1: "Um programa", t2: "de seis meses.",
+      lead: "Estratégia, mentoria, presença digital, operação editorial, videocast, fotografia e site em um único programa.",
+      rotuloValor: "Investimento global · ciclo inaugural",
+      obs: "As parcelas do site são previstas na contratação e na homologação. O programa é contratado integralmente, sujeito à confirmação prévia das cotações de terceiros.",
+      nota: "Estúdio: a verba mensal de R$ 2.560,00 é referência de planejamento, não preço contratado ou garantido. Condições técnicas, agenda e cotações serão confirmadas antes da formalização." }),
+    s({ rotulo: "Aprovações e responsabilidades", topo: "Governança", t1: "Critérios claros.", t2: "Trabalho mais fluido.",
+      itens: [
+        { m: "", t: "Aprovação prévia", d: "A {cliente} dispõe de até 2 dias úteis para comentar cada lote. Atrasos reprogramam o calendário, sem acúmulo automático de entregas." },
+        { m: "", t: "Revisões", d: "Até 2 rodadas de ajustes pontuais por peça ou entrega, sem alteração de briefing, conceito ou objetivo." },
+        { m: "", t: "Quantidades mensais", d: "Os limites de produção não são créditos acumuláveis. Não há plantão nem atendimento ilimitado por mensagens." },
+        { m: "", t: "Materiais e acessos", d: "A {cliente} disponibiliza porta-voz, convidados, informações, autorizações de imagem e voz, acessos e responsáveis pelas aprovações." },
+        { m: "", t: "Direção estratégica", d: "Uma mentoria mensal de até 90 minutos com Mar, além da direção das entregas. Novos projetos dependem de OS." }] }),
+    s({ rotulo: "Limites e condições", topo: "Escopo e acordos", t1: "O que o ciclo", t2: "não contempla.",
+      lead: "Mídia paga e anúncios; gestão de tráfego; atendimento comercial e SAC integral; cobertura de eventos; assessoria de imprensa; produção de cursos; e-commerce; novas marcas, produtos ou identidades; hospedagem, licenças e ferramentas de terceiros.",
+      condAuto: true,
+      texto: "- Direitos de uso dos materiais finais aprovados após quitação; preservados os direitos de terceiros e a titularidade da MAR sobre métodos e inteligência.\n- O contrato definirá confidencialidade, LGPD, uso em portfólio e autorizações de imagem e voz." }),
+    s({ tipo: "convite", rotulo: "Convite à próxima etapa", topo: "Próximo passo", t1: "A {cliente} já tem", t2: "uma origem potente.",
+      lead: "Agora, sua inteligência pode ganhar presença pública, repertório audiovisual, uma casa digital e uma operação capaz de sustentar continuidade.",
+      texto: "Com a aprovação, a MAR confirma cotações de terceiros, formaliza o contrato e reserva o calendário inaugural. A {cliente} indica o responsável pelas aprovações e libera os acessos necessários." }),
+  ];
+}
+
+function estadoVazio(modelo) {
+  const e = {
+    versao: 2,
+    modelo: modelo || "simplificado",
+    proposta: { numero: "", emissao: hojeIso(), validade: "15", responsavel: "Marcela Rodrigues Bueno" },
+    cliente: { documento: "", razao: "", fantasia: "", endereco: "", bairro: "", cep: "", cidade: "", uf: "", email: "", telefone: "" },
+    rep: { nome: "", cpf: "", email: "", rg: "", orgao: "", cargo: "" },
+    // Signatários automáticos: quem assina pelo cliente + a contratada. Desligue para editar a lista.
+    sigAuto: true,
+    contratada: { nome: "Marcela Rodrigues Bueno", email: "", cpf: "" },
+    signatarios: [],
+    programa: { slogan1: "Novas soluções pra", slogan2: "problemas antigos.", nome: "", subtitulo: "", frentesLinha: "", ciclo: "" },
+    frentes: [
+      { m: "", t: "Brand Intelligence + GPD + mentoria", d: "4 Reels, 4 estáticos e 2 carrosséis por mês, com plano tático, roteiros, copy e direção visual." },
+      { m: "", t: "Operação de canais", d: "Social media dedicado à execução, publicação e acompanhamento, sob direção da MAR." },
+      { m: "", t: "Videocast", d: "4 episódios por mês, com núcleo editorial e pós-produção; captação em estúdio." },
+      { m: "", t: "Fotografia", d: "1 sessão profissional mensal, para desenvolver um banco de imagens autoral e coerente." },
+      { m: "", t: "Site institucional", d: "Projeto onepage com arquitetura, narrativa e orientação à conversão responsável." }],
+    itens: [],
+    // Em branco = automático (1º vencimento: próximo dia de vencimento; duração: pelas parcelas).
+    pagamento: { forma: "Boleto", dia: "10", primeiro: "", obs: "" },
+    vigencia: { inicio: "assinatura", data: "", meses: "" },
+    condicoes: { multa: "2%", juros: "1% ao mês", indice: "IPCA", aviso: "30 dias", multaResc: "30% do saldo vincendo", foro: "Belo Horizonte/MG", despesas: "Não há" },
+    contato: { site: "mardofuturo.com.br", email: "", telefone: "", assinatura: "MAR DO FUTURO", frase: "Inteligência e estratégia para marcas de vanguarda." },
+    quadro: { t1: "Os dados", t2: "da contratação.", lead: "Conferência final antes da assinatura. Se alguma seção anterior disser algo diferente, vale este quadro." },
+    simples: {
+      nome: "", subtitulo: "Soluções selecionadas pela MAR",
+      rot1: "O que propomos", topo1: "Inteligência de marca", t1: "Soluções sob medida", t2: "para o seu momento.",
+      lead1: "Uma seleção de produtos da MAR para o próximo movimento da {cliente}, com a direção de Marcela Rodrigues Bueno (Mar).",
+      nota1: "O escopo detalhado de cada produto segue no contrato, enviado para assinatura eletrônica após o aceite.",
+      rot2: "Investimento", topo2: "Composição financeira", t1i: "Um investimento", t2i: "claro e direto.", rotuloValor: "Investimento total", obs2: "",
+      rot3: "Próximo passo", topo3: "Próximo passo", t1c: "Vamos", t2c: "começar?",
+      texto3: "Com o aceite, a MAR envia o contrato para assinatura eletrônica e agenda o início com a {cliente}.",
+    },
+    secoes: secoesBase(),
+  };
+  // Padrões da MAR salvos neste aparelho.
+  const pd = padroesSalvos();
+  if (pd) ["proposta", "pagamento", "condicoes", "contato", "contratada"].forEach((k) => { if (pd[k]) Object.assign(e[k], pd[k]); });
+  e.proposta.emissao = hojeIso();
+  return e;
+}
+/** O que vira padrão ao clicar em "Salvar como padrão". */
+function extrairPadroes(e) {
+  return {
+    proposta: { validade: e.proposta.validade, responsavel: e.proposta.responsavel },
+    pagamento: { forma: e.pagamento.forma, dia: e.pagamento.dia },
+    condicoes: clone(e.condicoes), contato: clone(e.contato), contratada: clone(e.contratada),
+  };
+}
+
+/** Exemplo do modelo completo: a proposta AVA, com CNPJ e CPF de teste. */
+function estadoExemplo() {
+  const e = estadoVazio("completo");
+  e.proposta = { numero: "MAR-2026-031", emissao: "2026-11-26", validade: "15", responsavel: "Marcela Rodrigues Bueno" };
+  e.cliente = { documento: "00.000.000/0001-91", razao: "AVA Inteligência Ltda.", fantasia: "AVA", endereco: "Rua da Bahia, 1000, sala 501", bairro: "Centro", cep: "30160-011", cidade: "Belo Horizonte", uf: "MG", email: "financeiro@ava.com.br", telefone: "(31) 99999-0000" };
+  e.rep = { nome: "Ana Vieira Alves", cpf: "529.982.247-25", email: "ana@ava.com.br", rg: "MG-12.345.678", orgao: "SSP/MG", cargo: "Sócia administradora" };
+  e.contratada = { nome: "Marcela Rodrigues Bueno", email: "mar@mardofuturo.com.br", cpf: "" };
+  e.programa = { slogan1: "Novas soluções pra", slogan2: "problemas antigos.", nome: "AVA 1.0", subtitulo: "Inteligência de marca em operação",
+    frentesLinha: "Brand Intelligence · Mentoria · Gestão de Presença Digital · Videocast · Fotografia · Site", ciclo: "Programa integrado · ciclo inaugural de 6 meses" };
+  e.itens = [Object.assign(itemDoCatalogo("PROG-INT-6M"), { nome: "Programa Integrado AVA 1.0 — ciclo inaugural" }), itemDoCatalogo("SITE-ONEPAGE")];
+  e.pagamento = { forma: "Boleto", dia: "10", primeiro: "2026-12-10", obs: "Mensalidades antecipadas. Site: 1ª parcela na assinatura e 2ª na homologação." };
+  e.vigencia = { inicio: "assinatura", data: "", meses: "6" };
+  e.condicoes = { multa: "2%", juros: "1% ao mês", indice: "IPCA", aviso: "30 dias", multaResc: "30% do saldo vincendo", foro: "Belo Horizonte/MG", despesas: "Estúdio do videocast, referência de R$ 2.560,00 por mês, sujeita a cotação" };
+  e.contato = { site: "mardofuturo.com.br", email: "mar@mardofuturo.com.br", telefone: "", assinatura: "MAR DO FUTURO", frase: "Inteligência e estratégia para marcas de vanguarda." };
+  return e;
+}
+
+/** Exemplo do modelo simplificado: só o mínimo preenchido (o resto é automático). */
+function estadoExemploSimples() {
+  const e = estadoVazio("simplificado");
+  e.proposta = { numero: "MAR-2026-032", emissao: "2026-11-26", validade: "15", responsavel: "Marcela Rodrigues Bueno" };
+  e.cliente = { documento: "00.000.000/0001-91", razao: "AVA Inteligência Ltda.", fantasia: "AVA", endereco: "Rua da Bahia, 1000, sala 501", bairro: "Centro", cep: "30160-011", cidade: "Belo Horizonte", uf: "MG", email: "financeiro@ava.com.br", telefone: "(31) 99999-0000" };
+  e.rep = { nome: "Ana Vieira Alves", cpf: "529.982.247-25", email: "", rg: "", orgao: "", cargo: "" };
+  e.contratada = { nome: "Marcela Rodrigues Bueno", email: "mar@mardofuturo.com.br", cpf: "" };
+  e.pagamento = { forma: "PIX", dia: "10", primeiro: "", obs: "" };
+  e.contato = { site: "mardofuturo.com.br", email: "mar@mardofuturo.com.br", telefone: "", assinatura: "MAR DO FUTURO", frase: "Inteligência e estratégia para marcas de vanguarda." };
+  const preco = itemDoCatalogo("PRECIFICACAO-5D");
+  preco.parcelas = "2"; preco.valor = "773,00";
+  e.itens = [itemDoCatalogo("TRAMPOLIN"), itemDoCatalogo("DIVA-MARCA"), preco];
+  return e;
+}
+
+/* ------- valores automáticos ------- */
+/** Signatários efetivos (automáticos ou a lista editada). */
+function signatarios(forcarAuto) {
+  if (!estado.sigAuto && !forcarAuto) return estado.signatarios;
+  const r = estado.rep; const c = estado.contratada;
+  return [
+    { nome: r.nome, email: r.email || estado.cliente.email, cpf: r.cpf, funcao: "Contratante" },
+    { nome: c.nome, email: c.email || estado.contato.email, cpf: c.cpf, funcao: "Contratada" }];
+}
+/** 1º vencimento: o informado ou o próximo "dia de vencimento" depois da emissão. */
+function primeiroVencimento() {
+  if (estado.pagamento.primeiro) return estado.pagamento.primeiro;
+  const dia = parseInt(estado.pagamento.dia, 10); const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(estado.proposta.emissao || "");
+  if (!(dia >= 1 && dia <= 28) || !m) return "";
+  let a = +m[1], mes = +m[2];
+  if (+m[3] >= dia) { mes++; if (mes > 12) { mes = 1; a++; } }
+  return `${a}-${String(mes).padStart(2, "0")}-${String(dia).padStart(2, "0")}`;
+}
+/** Duração: a informada ou a maior quantidade de parcelas (das mensais, se houver). */
+function mesesVigencia() {
+  const n = parseInt(estado.vigencia.meses, 10); if (n) return n;
+  const its = itensCalc(); const mens = its.filter((i) => i.cobranca === "Mensal");
+  return Math.max(1, ...(mens.length ? mens : its).map((i) => i.parcelas || 1));
+}
+const nomeCliente = () => estado.cliente.fantasia || estado.cliente.razao || "cliente";
+function nomePrograma() {
+  if (estado.modelo === "simplificado") return estado.simples.nome || `Proposta ${nomeCliente()}`;
+  return estado.programa.nome || `Programa Integrado ${nomeCliente()}`;
+}
+
+let estado = estadoVazio();
+
+/* =======================================================================
+   Utilidades: formatação, máscaras e validações
+   ======================================================================= */
+const dig = (s) => String(s ?? "").replace(/\D/g, "");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+const MESES = ["janeiro", "fevereiro", "março", "abril", "maio", "junho", "julho", "agosto", "setembro", "outubro", "novembro", "dezembro"];
+const dataBr = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${m[3]}/${m[2]}/${m[1]}` : ""; };
+const dataExtenso = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${+m[3]} de ${MESES[+m[2] - 1]} de ${m[1]}` : ""; };
+const dataCapa = (iso) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso || ""); return m ? `${+m[3]} ${MESES[+m[2] - 1].toUpperCase()} ${m[1]}` : ""; };
+
+/** "13.460,00" ou "13460" → 13460 (número). */
+function lerValor(s) {
+  const t = String(s ?? "").trim();
+  if (!t) return null;
+  const n = Number(t.replace(/[^\d,]/g, "").replace(",", "."));
+  return Number.isFinite(n) ? Math.round(n * 100) / 100 : null;
+}
+/** 13460 → "R$ 13.460,00" (espaço comum, como no molde). */
+function brl(n) {
+  const [i, c] = (Math.round((n || 0) * 100) / 100).toFixed(2).split(".");
+  return "R$ " + i.replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + c;
+}
+const fmtCentavos = (d) => { d = d.replace(/^0+(?=\d)/, ""); if (!d) return ""; d = d.padStart(3, "0"); return d.slice(0, -2).replace(/\B(?=(\d{3})+(?!\d))/g, ".") + "," + d.slice(-2); };
+
+const MASCARAS = {
+  doc: (v) => { const d = dig(v).slice(0, 14); return d.length <= 11 ? MASCARAS.cpf(d) : d.replace(/^(\d{2})(\d{3})(\d{3})(\d{4})(\d{0,2}).*/, "$1.$2.$3/$4-$5"); },
+  cnpj: (v) => { const d = dig(v).slice(0, 14); return d.replace(/^(\d{2})(\d)/, "$1.$2").replace(/^(\d{2})\.(\d{3})(\d)/, "$1.$2.$3").replace(/\.(\d{3})(\d)/, ".$1/$2").replace(/(\d{4})(\d)/, "$1-$2"); },
+  cpf: (v) => { const d = dig(v).slice(0, 11); return d.replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d)/, "$1.$2").replace(/(\d{3})(\d{1,2})$/, "$1-$2"); },
+  tel: (v) => { const d = dig(v).slice(0, 11); if (d.length <= 2) return d ? "(" + d : ""; if (d.length <= 6) return `(${d.slice(0, 2)}) ${d.slice(2)}`; if (d.length <= 10) return `(${d.slice(0, 2)}) ${d.slice(2, 6)}-${d.slice(6)}`; return `(${d.slice(0, 2)}) ${d.slice(2, 7)}-${d.slice(7)}`; },
+  cep: (v) => { const d = dig(v).slice(0, 8); return d.length > 5 ? d.slice(0, 5) + "-" + d.slice(5) : d; },
+  dinheiro: (v) => fmtCentavos(dig(v).slice(0, 12)),
+  inteiro: (v) => dig(v).slice(0, 3),
+  numero: (v) => String(v).toUpperCase().replace(/\s+/g, ""),
+  codigo: (v) => String(v).toUpperCase().replace(/\s+/g, "-"),
+  uf: (v) => String(v).toUpperCase().replace(/[^A-Z]/g, "").slice(0, 2),
+};
+// O CNPJ cheio tem 14 dígitos; enquanto tem até 11 é tratado como CPF.
+MASCARAS.doc = (v) => { const d = dig(v).slice(0, 14); return d.length <= 11 ? MASCARAS.cpf(d) : MASCARAS.cnpj(d); };
+
+function cnpjValido(c) {
+  c = dig(c);
+  if (c.length !== 14 || /^(\d)\1+$/.test(c)) return false;
+  const calc = (n) => { const w = n === 12 ? [5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2] : [6, 5, 4, 3, 2, 9, 8, 7, 6, 5, 4, 3, 2]; let s = 0; for (let i = 0; i < n; i++) s += +c[i] * w[i]; const r = s % 11; return r < 2 ? 0 : 11 - r; };
+  return calc(12) === +c[12] && calc(13) === +c[13];
+}
+function cpfValido(c) {
+  c = dig(c);
+  if (c.length !== 11 || /^(\d)\1+$/.test(c)) return false;
+  let s = 0; for (let i = 0; i < 9; i++) s += +c[i] * (10 - i);
+  let r = (s * 10) % 11; if (r === 10) r = 0; if (r !== +c[9]) return false;
+  s = 0; for (let i = 0; i < 10; i++) s += +c[i] * (11 - i);
+  r = (s * 10) % 11; if (r === 10) r = 0; return r === +c[10];
+}
+const emailValido = (e) => /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(String(e || "").trim());
+const titulo = (s) => String(s || "").toLowerCase().replace(/(^|[\s/(-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase()).replace(/\s(De|Da|Do|Dos|Das|E)(?=\s)/g, (m) => m.toLowerCase());
+
+/* acesso por caminho "itens.0.codigo" */
+const ler = (caminho) => caminho.split(".").reduce((o, k) => (o == null ? o : o[k]), estado);
+function gravar(caminho, valor) {
+  const ks = caminho.split("."); const ult = ks.pop();
+  const alvo = ks.reduce((o, k) => o[k], estado); alvo[ult] = valor;
+}
+
+/* =======================================================================
+   Totais dos itens
+   ======================================================================= */
+function itensCalc() {
+  return estado.itens.map((it) => {
+    const parcelas = parseInt(dig(it.parcelas), 10) || 0;
+    const valor = lerValor(it.valor) || 0;
+    return { ...it, parcelas, valorN: valor, total: Math.round(parcelas * valor * 100) / 100 };
+  });
+}
+const totalGeral = () => Math.round(itensCalc().reduce((a, it) => a + it.total, 0) * 100) / 100;
+
+/* =======================================================================
+   Formulário
+   ======================================================================= */
+function campo(caminho, rotulo, o = {}) {
+  const v = ler(caminho) ?? "";
+  const cls = `campo ${o.c || "c3"}`;
+  const obr = o.obr ? ' <span class="obr">*</span>' : "";
+  const ajuda = o.ajuda ? `<span class="ajuda">${o.ajuda}</span>` : "";
+  const attrs = `data-k="${caminho}"${o.mask ? ` data-mask="${o.mask}"` : ""}${o.ph ? ` placeholder="${esc(o.ph)}"` : ""}${o.im ? ` inputmode="${o.im}"` : ""}${o.ac ? ` autocomplete="${o.ac}"` : ' autocomplete="off"'}`;
+  let ctrl;
+  if (o.tipo === "textarea") ctrl = `<textarea ${attrs} rows="${o.linhas || 4}">${esc(v)}</textarea>`;
+  else if (o.tipo === "select") ctrl = `<select ${attrs}>${o.opcoes.map((op) => { const [val, txt] = Array.isArray(op) ? op : [op, op]; return `<option value="${esc(val)}"${val === v ? " selected" : ""}>${esc(txt)}</option>`; }).join("")}</select>`;
+  else ctrl = `<input type="${o.tipo || "text"}" ${attrs} value="${esc(v)}"${o.lista ? ` list="${o.lista}"` : ""}>`;
+  return `<label class="${cls}"><span>${rotulo}${obr}</span>${ctrl}${ajuda}</label>`;
+}
+const bloco = (id, tit, sub, corpo, aberto) => `<details class="bloco" id="b-${id}"${aberto ? " open" : ""}><summary><span>${tit}${sub ? `<span class="sub">${sub}</span>` : ""}</span></summary><div class="corpo">${corpo}</div></details>`;
+const botoesLista = (lista, i, n) => `<span class="bts">${i > 0 ? `<button class="btn peq" data-acao="subir" data-lista="${lista}" data-i="${i}" title="Subir">↑</button>` : ""}${i < n - 1 ? `<button class="btn peq" data-acao="descer" data-lista="${lista}" data-i="${i}" title="Descer">↓</button>` : ""}<button class="btn peq" data-acao="remover" data-lista="${lista}" data-i="${i}" title="Remover">Remover</button></span>`;
+
+/** Listas simples (frentes, itens de seção) com marca/título/descrição. */
+function listaTopicos(caminho, rotuloItem) {
+  const arr = ler(caminho);
+  return `<div data-lista-cont="${caminho}">${arr.map((x, i) => `<div class="cartao"><div class="topo-cartao"><span>${rotuloItem} ${i + 1}</span>${botoesLista(caminho, i, arr.length)}</div><div class="grade">
+    ${campo(`${caminho}.${i}.m`, "Marca", { c: "c1", ph: "auto" })}${campo(`${caminho}.${i}.t`, "Título", { c: "c5" })}${campo(`${caminho}.${i}.d`, "Texto", { c: "c6", tipo: "textarea", linhas: 2 })}
+  </div></div>`).join("")}<button class="btn peq" data-acao="adicionar" data-lista="${caminho}">+ ${rotuloItem}</button></div>`;
+}
+
+/** Lista de produtos do catálogo para marcar (os do modelo atual primeiro). */
+function htmlCatalogo() {
+  const marcados = new Set(estado.itens.map((i) => i.codigo));
+  const grupo = (g) => `<div class="grupo-prod"><h5>${esc(g.grupo)}</h5>${g.itens.map((p) => {
+    const pr = PRODUTOS[p.codigo];
+    const preco = pr.parcelas > 1 ? `${pr.parcelas} × ${brl(pr.valor)}` : brl(pr.valor);
+    return `<label class="prod${marcados.has(p.codigo) ? " sel" : ""}"><input type="checkbox" data-prod="${p.codigo}"${marcados.has(p.codigo) ? " checked" : ""}><span class="pn">${esc(p.nome)}</span><span class="pv">${preco}</span></label>`;
+  }).join("")}</div>`;
+  const doModelo = CATALOGO.filter((g) => g.modelo === estado.modelo);
+  const outros = CATALOGO.filter((g) => g.modelo !== estado.modelo);
+  return doModelo.map(grupo).join("") + `<details class="outros"><summary>Outros produtos (${outros.reduce((a, g) => a + g.itens.length, 0)})</summary>${outros.map(grupo).join("")}</details>`;
+}
+
+function htmlItens() {
+  const arr = estado.itens;
+  if (!arr.length) return `<p class="dica">Marque os produtos acima. Para algo fora da lista, use “+ Item fora do catálogo”.</p><button class="btn peq" data-acao="adicionar" data-lista="itens">+ Item fora do catálogo</button>`;
+  return arr.map((x, i) => `<div class="cartao"><div class="topo-cartao"><span>${esc(x.nome || "Item " + (i + 1))} <small style="font-weight:500">· ${esc(x.codigo || "sem código")}</small></span>${botoesLista("itens", i, arr.length)}</div><div class="grade">
+    ${campo(`itens.${i}.parcelas`, "Parcelas", { c: "c2", obr: 1, mask: "inteiro", im: "numeric" })}
+    ${campo(`itens.${i}.valor`, "Valor por parcela (R$)", { c: "c4", obr: 1, mask: "dinheiro", im: "numeric", ph: "0,00" })}
+    <details class="c6 mais-item"${x.tabela ? "" : " open"}><summary>Código, nome, cobrança e descrição</summary><div class="grade" style="margin-top:10px">
+      ${campo(`itens.${i}.codigo`, "Código", { c: "c2", obr: 1, mask: "codigo", ph: "PROG-INT-6M", ajuda: "Igual ao cadastro de Produtos do AGE" })}
+      ${campo(`itens.${i}.cobranca`, "Cobrança", { c: "c2", obr: 1, tipo: "select", opcoes: ["Mensal", "Pontual"] })}
+      ${campo(`itens.${i}.nome`, "Nome do item", { c: "c6", obr: 1 })}
+      ${campo(`itens.${i}.desc`, "Descrição (proposta simplificada)", { c: "c6", tipo: "textarea", linhas: 2 })}
+    </div></details>
+  </div><div class="status" data-total-item="${i}"></div></div>`).join("") + `<button class="btn peq" data-acao="adicionar" data-lista="itens">+ Item fora do catálogo</button>`;
+}
+
+function htmlSignatarios() {
+  if (estado.sigAuto) {
+    const s = signatarios();
+    return `<p class="dica">Automático: <b>${esc(s[0].nome || "quem assina pelo cliente")}</b> (Contratante) e <b>${esc(s[1].nome)}</b> (Contratada${s[1].email ? ", " + esc(s[1].email) : ""}). O e-mail da contratada fica em “Padrões da MAR”.</p>`;
+  }
+  const arr = estado.signatarios;
+  return arr.map((x, i) => `<div class="cartao"><div class="topo-cartao"><span>Signatário ${i + 1}</span>${botoesLista("signatarios", i, arr.length)}</div><div class="grade">
+    ${campo(`signatarios.${i}.nome`, "Nome", { c: "c3", obr: 1 })}
+    ${campo(`signatarios.${i}.email`, "E-mail", { c: "c3", obr: 1, tipo: "email", ac: "off" })}
+    ${campo(`signatarios.${i}.cpf`, "CPF", { c: "c3", mask: "cpf", im: "numeric" })}
+    ${campo(`signatarios.${i}.funcao`, "Função", { c: "c3", obr: 1, tipo: "select", opcoes: FUNCOES })}
+  </div></div>`).join("") + `<button class="btn peq" data-acao="adicionar" data-lista="signatarios">+ Signatário</button>`;
+}
+
+function htmlSecao(s, i, n) {
+  const p = `secoes.${i}`;
+  const extras = s.tipo === "investimento"
+    ? `${campo(`${p}.rotuloValor`, "Rótulo do valor", { c: "c6" })}<p class="dica c6" style="grid-column:1/-1">A tabela de valores sai automaticamente dos Itens.</p>`
+    : s.tipo === "convite" ? `<p class="dica" style="grid-column:1/-1">O contato e a validade (a partir de Proposta e Contato) entram automaticamente.</p>` : "";
+  return `<div class="cartao" data-secao="${i}"><div class="topo-cartao"><span>${s.numerada ? "Seção numerada" : "Seção sem número"} · ${esc(s.rotulo || "sem título")}</span>${botoesLista("secoes", i, n)}</div><div class="grade">
+    <label class="campo c2"><span><input type="checkbox" data-k="${p}.incluir" ${s.incluir ? "checked" : ""} style="width:auto;min-height:0"> Incluir</span></label>
+    <label class="campo c4"><span><input type="checkbox" data-k="${p}.numerada" ${s.numerada ? "checked" : ""} style="width:auto;min-height:0"> Com número (01, 02…)</span></label>
+    ${campo(`${p}.rotulo`, "Rótulo da seção", { c: "c3" })}${campo(`${p}.topo`, "Rótulo do topo da página", { c: "c3" })}
+    ${campo(`${p}.t1`, "Título · linha em negrito", { c: "c3" })}${campo(`${p}.t2`, "Título · segunda linha", { c: "c3" })}
+    ${campo(`${p}.lead`, "Abertura (texto cinza)", { c: "c6", tipo: "textarea", linhas: 3 })}
+    ${s.usarFrentes ? `<p class="dica" style="grid-column:1/-1">Os tópicos desta seção são as <b>Frentes do programa</b>.</p>` : ""}
+    ${extras}
+    ${s.tipo === "investimento" || s.usarFrentes ? "" : `<div style="grid-column:1/-1"><b style="font-size:13px">Tópicos</b> <label style="font-size:13px;margin-left:10px"><input type="checkbox" data-k="${p}.numerar" ${s.numerar ? "checked" : ""}> numerar 01, 02…</label>${listaTopicos(`${p}.itens`, "Tópico")}</div>`}
+    ${campo(`${p}.texto`, "Texto corrido", { c: "c6", tipo: "textarea", ajuda: "Linha em branco separa parágrafos; linhas começando com “- ” viram lista." + (s.condAuto ? " As condições comerciais (pagamento, vigência, multa, juros, índice, aviso, foro) entram antes deste texto." : "") })}
+    ${campo(`${p}.nota`, "Nota em destaque", { c: "c6", tipo: "textarea", linhas: 2 })}
+    ${campo(`${p}.obs`, "Observação (texto pequeno)", { c: "c6", tipo: "textarea", linhas: 2 })}
+  </div></div>`;
+}
+
+function htmlTextosSimples() {
+  return `<p class="dica">Proposta simplificada: capa, “O que propomos” (os produtos marcados, com a descrição de cada um), investimento, próximo passo e quadro-resumo. Escreva <b>{cliente}</b> para usar o nome fantasia.</p><div class="grade">
+    ${campo("simples.nome", "Título da capa", { c: "c3", ph: `Proposta ${nomeCliente()}` })}${campo("simples.subtitulo", "Subtítulo da capa", { c: "c3" })}
+    ${campo("programa.slogan1", "Frase da capa · negrito", { c: "c3" })}${campo("programa.slogan2", "Frase da capa · segunda linha", { c: "c3" })}
+    ${campo("simples.t1", "01 · título em negrito", { c: "c3" })}${campo("simples.t2", "01 · segunda linha", { c: "c3" })}
+    ${campo("simples.lead1", "01 · abertura", { c: "c6", tipo: "textarea", linhas: 2 })}
+    ${campo("simples.nota1", "01 · nota em destaque", { c: "c6", tipo: "textarea", linhas: 2 })}
+    ${campo("simples.t1i", "02 · título em negrito", { c: "c3" })}${campo("simples.t2i", "02 · segunda linha", { c: "c3" })}
+    ${campo("simples.obs2", "02 · observação", { c: "c6", tipo: "textarea", linhas: 2 })}
+    ${campo("simples.t1c", "03 · título em negrito", { c: "c3" })}${campo("simples.t2c", "03 · segunda linha", { c: "c3" })}
+    ${campo("simples.texto3", "03 · texto", { c: "c6", tipo: "textarea", linhas: 2 })}
+  </div>`;
+}
+
+function htmlTextosCompleto(e) {
+  return `<div class="grade">
+      ${campo("programa.nome", "Nome do programa", { c: "c3", ph: `Programa Integrado ${nomeCliente()}` })}${campo("programa.subtitulo", "Subtítulo", { c: "c3" })}
+      ${campo("programa.frentesLinha", "Linha de frentes da capa", { c: "c6", ph: "Brand Intelligence · Mentoria · Site" })}
+      ${campo("programa.ciclo", "Linha do ciclo", { c: "c6", ph: "Programa integrado · ciclo inaugural de 6 meses" })}
+      ${campo("programa.slogan1", "Frase da capa · negrito", { c: "c3" })}${campo("programa.slogan2", "Frase da capa · segunda linha", { c: "c3" })}
+    </div><h4 style="margin:16px 0 8px">Frentes do programa</h4>${listaTopicos("frentes", "Frente")}
+    <h4 style="margin:18px 0 8px">Seções</h4><p class="dica">Escreva <b>{cliente}</b> para usar o nome fantasia. Desmarque “Incluir” para tirar uma seção. O quadro-resumo é sempre a última página.</p>
+    <div id="lista-secoes">${e.secoes.map((s, i) => htmlSecao(s, i, e.secoes.length)).join("")}</div>
+    <button class="btn peq" data-acao="adicionar" data-lista="secoes">+ Seção</button>
+    <h4 style="margin:18px 0 8px">Página do quadro-resumo</h4><div class="grade">
+      ${campo("quadro.t1", "Título · negrito", { c: "c3" })}${campo("quadro.t2", "Título · segunda linha", { c: "c3" })}${campo("quadro.lead", "Abertura", { c: "c6", tipo: "textarea", linhas: 2 })}
+    </div>`;
+}
+
+function renderFormulario() {
+  const abertos = new Set([...document.querySelectorAll("details.bloco[open]")].map((d) => d.id));
+  const primeira = !document.querySelector("details.bloco");
+  const ab = (id) => (primeira ? id === "cliente" || id === "produtos" : abertos.has("b-" + id));
+  const e = estado;
+  const receitaOk = e.cliente.razao && e.cliente.endereco && e.cliente.cidade;
+  document.getElementById("formulario").innerHTML = [
+    `<div class="modelos">
+      <button class="modelo${e.modelo === "simplificado" ? " sel" : ""}" data-acao="modelo" data-m="simplificado"><b>Simplificada</b><span>Produtos avulsos · 5 páginas</span></button>
+      <button class="modelo${e.modelo === "completo" ? " sel" : ""}" data-acao="modelo" data-m="completo"><b>Completa</b><span>Programa integrado · 16 páginas</span></button>
+    </div>`,
+    bloco("cliente", "1. Cliente", "Peça ao cliente: CNPJ, nome e CPF de quem assina, e-mail e telefone", `
+      <div class="grade">
+        <div class="c6 linha-btn">${campo("cliente.documento", "CNPJ (ou CPF)", { obr: 1, mask: "doc", im: "numeric", ph: "00.000.000/0000-00" })}<button class="btn prim" data-acao="cnpj">Buscar</button></div>
+        <div class="c6 status" id="status-cnpj">${receitaOk ? `${esc(e.cliente.razao)} · ${esc(e.cliente.cidade)}/${esc(e.cliente.uf)}` : "Com o CNPJ completo, a razão social e o endereço vêm da Receita."}</div>
+        ${campo("cliente.email", "E-mail", { c: "c3", obr: 1, tipo: "email", ac: "off" })}${campo("cliente.telefone", "Telefone", { c: "c3", obr: 1, mask: "tel", im: "tel", ph: "(00) 00000-0000" })}
+        ${campo("rep.nome", "Nome de quem assina", { c: "c4", obr: 1, ajuda: "Representante legal do cliente" })}${campo("rep.cpf", "CPF de quem assina", { c: "c2", obr: 1, mask: "cpf", im: "numeric", ph: "000.000.000-00" })}
+        <details class="c6 mais-item"><summary>Dados da Receita e do representante (opcional)</summary><div class="grade" style="margin-top:10px">
+          ${campo("cliente.razao", "Razão social", { c: "c4" })}${campo("cliente.fantasia", "Nome fantasia", { c: "c2", ajuda: "Usado nos textos ({cliente})" })}
+          ${campo("cliente.endereco", "Endereço", { c: "c4", ph: "Rua, número, complemento" })}${campo("cliente.bairro", "Bairro", { c: "c2" })}
+          ${campo("cliente.cep", "CEP", { c: "c2", mask: "cep", im: "numeric", ph: "00000-000" })}${campo("cliente.cidade", "Cidade", { c: "c3" })}${campo("cliente.uf", "UF", { c: "c1", mask: "uf", ph: "MG" })}
+          ${campo("rep.email", "E-mail de quem assina", { c: "c6", tipo: "email", ajuda: "Só se for diferente do e-mail do cliente" })}
+          ${campo("rep.rg", "RG", { c: "c2" })}${campo("rep.orgao", "Órgão/UF", { c: "c2", ph: "SSP/MG" })}${campo("rep.cargo", "Cargo", { c: "c2" })}
+        </div></details>
+      </div>`, ab("cliente")),
+    bloco("produtos", "2. Produtos", "Marque o que entra na proposta", `<div class="catalogo">${htmlCatalogo()}</div>
+      <h4 style="margin:16px 0 8px">Na proposta</h4><div id="lista-itens">${htmlItens()}</div><div class="total-itens" id="total-itens"></div>`, ab("produtos")),
+    bloco("mais", "Mais opções", "Número, data, pagamento, vigência, condições e signatários (já preenchidos)", `<div class="grade">
+        ${campo("proposta.numero", "Número", { c: "c2", obr: 1, mask: "numero", ph: "MAR-2026-031" })}${campo("proposta.emissao", "Data de emissão", { c: "c2", obr: 1, tipo: "date" })}
+        ${campo("proposta.validade", "Validade (dias)", { c: "c2", obr: 1, mask: "inteiro", im: "numeric" })}
+        ${campo("proposta.responsavel", "Responsável comercial", { c: "c6" })}
+        ${campo("pagamento.forma", "Forma de pagamento", { c: "c2", obr: 1, lista: "formas" })}${campo("pagamento.dia", "Dia de vencimento", { c: "c2", obr: 1, mask: "inteiro", im: "numeric", ajuda: "De 1 a 28" })}
+        ${campo("pagamento.primeiro", "1º vencimento", { c: "c2", tipo: "date", ajuda: `Em branco: ${dataBr(primeiroVencimento()) || "automático"}` })}
+        ${campo("pagamento.obs", "Observação do pagamento", { c: "c6", ph: "Regra especial de alguma parcela, se houver" })}
+        ${campo("vigencia.inicio", "Início da vigência", { c: "c2", tipo: "select", opcoes: [["assinatura", "Na assinatura"], ["data", "Em uma data"]] })}
+        ${campo("vigencia.data", "Data de início", { c: "c2", tipo: "date" })}${campo("vigencia.meses", "Duração (meses)", { c: "c2", mask: "inteiro", im: "numeric", ph: String(mesesVigencia()), ajuda: "Em branco: pelas parcelas" })}
+        ${campo("condicoes.multa", "Multa por atraso", { c: "c2", obr: 1 })}${campo("condicoes.juros", "Juros por atraso", { c: "c2", obr: 1 })}${campo("condicoes.indice", "Índice de correção", { c: "c2", obr: 1 })}
+        ${campo("condicoes.aviso", "Aviso prévio de rescisão", { c: "c2", obr: 1 })}${campo("condicoes.multaResc", "Multa rescisória", { c: "c2", obr: 1 })}${campo("condicoes.foro", "Foro", { c: "c2", obr: 1 })}
+        ${campo("condicoes.despesas", "Despesas de terceiros (fora do valor)", { c: "c6", ajuda: "Descrição e valor de referência, ou “Não há”. Cabe numa linha." })}
+      </div><datalist id="formas">${FORMAS.map((f) => `<option value="${f}">`).join("")}</datalist>
+      <h4 style="margin:16px 0 8px">Signatários</h4>
+      <label style="font-size:14px;display:block;margin:0 0 10px"><input type="checkbox" data-k="sigAuto"${e.sigAuto ? " checked" : ""}> Automáticos (quem assina pelo cliente + contratada)</label>
+      <div id="lista-signatarios">${htmlSignatarios()}</div>`, ab("mais")),
+    bloco("textos", "Capa e textos", e.modelo === "completo" ? "Programa, frentes e seções 01 a 13" : "Textos da proposta simplificada", e.modelo === "completo" ? htmlTextosCompleto(e) : htmlTextosSimples(), ab("textos")),
+    bloco("padroes", "Padrões da MAR", "Contratada, contato, pagamento e condições de toda proposta nova", `<div class="grade">
+        ${campo("contratada.nome", "Signatária da contratada", { c: "c3" })}${campo("contratada.email", "E-mail da signatária", { c: "c3", tipo: "email" })}
+        ${campo("contato.site", "Site (rodapé)", { c: "c2" })}${campo("contato.email", "E-mail de contato", { c: "c2", tipo: "email" })}${campo("contato.telefone", "Telefone", { c: "c2", mask: "tel", im: "tel" })}
+        ${campo("contato.assinatura", "Assinatura", { c: "c3" })}${campo("contato.frase", "Frase", { c: "c3" })}
+      </div><p class="dica" style="margin-top:12px">“Salvar como padrão” guarda neste aparelho a contratada, o contato, a validade, o responsável, a forma e o dia de pagamento e as condições (em “Mais opções”). Toda proposta nova já começa com eles.</p>
+      <button class="btn prim" data-acao="salvar-padroes">Salvar como padrão</button>`, ab("padroes")),
+  ].join("");
+  atualizarTotais();
+}
+
+function atualizarTotais() {
+  const calc = itensCalc();
+  calc.forEach((it, i) => {
+    const el = document.querySelector(`[data-total-item="${i}"]`); if (!el) return;
+    let t = it.total ? `${it.parcelas} × ${brl(it.valorN)} = ${brl(it.total)}` : "";
+    if (it.total && it.tabela && Math.abs(it.total - it.tabela) > 0.009) t += ` · tabela: ${brl(it.tabela)}`;
+    el.textContent = t;
+  });
+  const el = document.getElementById("total-itens");
+  if (el) el.innerHTML = `Total da proposta: <b>${brl(totalGeral())}</b>`;
+}
+
+/* =======================================================================
+   Eventos do formulário
+   ======================================================================= */
+let timerAuto;
+function salvarAuto() { clearTimeout(timerAuto); timerAuto = setTimeout(() => { try { localStorage.setItem(CHAVE_ATUAL, JSON.stringify(estado)); } catch (_) { /* sem armazenamento */ } }, 400); }
+let cnpjBuscado = "";
+
+document.addEventListener("input", (ev) => {
+  const el = ev.target; const k = el.dataset && el.dataset.k; if (!k) return;
+  if (el.type === "checkbox") return;
+  let v = el.value;
+  const m = el.dataset.mask;
+  if (m && MASCARAS[m]) { const nv = MASCARAS[m](v); if (nv !== v) { el.value = nv; v = nv; } }
+  gravar(k, v);
+  el.closest("label")?.classList.remove("erro");
+  const mi = /^itens\.(\d+)\.(parcelas|valor)$/.exec(k);
+  if (mi) {
+    const it = estado.itens[+mi[1]];
+    // Produto do catálogo: mudar as parcelas divide o preço de tabela; editar o valor desliga isso.
+    if (mi[2] === "valor") it.auto = false;
+    else if (it.auto && it.tabela && parseInt(v, 10) > 0) {
+      it.valor = valorTxt(it.tabela / parseInt(v, 10));
+      const iv = document.querySelector(`[data-k="itens.${mi[1]}.valor"]`); if (iv) iv.value = it.valor;
+    }
+  }
+  if (k.startsWith("itens.")) atualizarTotais();
+  // CNPJ completo e válido: busca na Receita sozinho (uma vez por número).
+  if (k === "cliente.documento") { const d = dig(v); if (d.length === 14 && cnpjValido(d) && d !== cnpjBuscado) { cnpjBuscado = d; buscarCnpj(true); } }
+  salvarAuto();
+});
+document.addEventListener("change", (ev) => {
+  const el = ev.target;
+  if (el.dataset && el.dataset.prod) {
+    const cod = el.dataset.prod;
+    if (el.checked) { if (!estado.itens.some((i) => i.codigo === cod)) estado.itens.push(itemDoCatalogo(cod)); }
+    else estado.itens = estado.itens.filter((i) => i.codigo !== cod);
+    el.closest("label")?.classList.toggle("sel", el.checked);
+    document.getElementById("lista-itens").innerHTML = htmlItens();
+    atualizarTotais(); salvarAuto(); return;
+  }
+  const k = el.dataset && el.dataset.k; if (!k) return;
+  if (el.type === "checkbox") {
+    gravar(k, el.checked);
+    if (k === "sigAuto" && !el.checked && !estado.signatarios.length) estado.signatarios = clone(signatarios(true));
+    if (k === "sigAuto" || /^secoes\.\d+\.numerada$/.test(k)) renderFormulario();
+    salvarAuto();
+  }
+});
+
+function novoDaLista(lista) {
+  if (lista === "itens") return { codigo: "", nome: "", cobranca: "Pontual", parcelas: "1", valor: "", desc: "" };
+  if (lista === "signatarios") return { nome: "", email: "", cpf: "", funcao: "Testemunha" };
+  if (lista === "secoes") return Object.assign(secoesBase()[0], { numerada: true, rotulo: "Nova seção", topo: "", t1: "", t2: "", lead: "", texto: "", nota: "" });
+  return { m: "", t: "", d: "" };
+}
+
+document.addEventListener("click", async (ev) => {
+  const b = ev.target.closest("[data-acao]"); if (!b) return;
+  const a = b.dataset.acao; const lista = b.dataset.lista; const i = +b.dataset.i;
+  if (["adicionar", "remover", "subir", "descer"].includes(a)) {
+    ev.preventDefault();
+    const arr = ler(lista);
+    if (a === "adicionar") arr.push(novoDaLista(lista));
+    if (a === "remover") { if (lista === "secoes" && !confirm("Remover esta seção?")) return; arr.splice(i, 1); }
+    if (a === "subir" && i > 0) [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+    if (a === "descer" && i < arr.length - 1) [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
+    renderFormulario(); salvarAuto(); return;
+  }
+  const acoes = {
+    gerar: () => gerar(true),
+    voltar: () => mostrarFormulario(),
+    imprimir: () => window.print(),
+    salvar: salvarRascunho,
+    abrir: abrirLista,
+    exportar: exportarJson,
+    importar: () => document.getElementById("arquivo-json").click(),
+    nova: () => { if (!confirm("Começar uma proposta nova? O que não foi salvo como rascunho se perde.")) return; estado = estadoVazio(estado.modelo); cnpjBuscado = ""; estado.proposta.numero = proximoNumero(); renderFormulario(); limparMensagens(); salvarAuto(); },
+    exemplo: () => { if (!confirm("Carregar o exemplo AVA deste modelo? Os dados atuais serão substituídos.")) return; carregar(estado.modelo === "completo" ? estadoExemplo() : estadoExemploSimples()); },
+    cnpj: () => buscarCnpj(false),
+    modelo: () => { estado.modelo = b.dataset.m; renderFormulario(); salvarAuto(); },
+    "salvar-padroes": () => { try { localStorage.setItem(CHAVE_PADROES, JSON.stringify(extrairPadroes(estado))); toast("Padrões salvos: valem para toda proposta nova."); } catch (_) { toast("Não foi possível salvar os padrões."); } },
+    "fechar-dlg": () => document.getElementById("dlg-rascunhos").close(),
+    "abrir-rascunho": () => { const l = listaRascunhos(); if (l[b.dataset.n]) carregar(l[b.dataset.n].dados); document.getElementById("dlg-rascunhos").close(); },
+    "apagar-rascunho": () => { const l = listaRascunhos(); if (!confirm(`Apagar o rascunho ${b.dataset.n}?`)) return; delete l[b.dataset.n]; localStorage.setItem(CHAVE_LISTA, JSON.stringify(l)); abrirLista(); },
+    "ir-campo": () => irPara(b.dataset.k),
+    "gerar-assim": () => gerar(true, true),
+  };
+  if (acoes[a]) { ev.preventDefault(); await acoes[a](); }
+});
+
+function irPara(k) {
+  const el = document.querySelector(`[data-k="${CSS.escape(k)}"]`);
+  if (!el) return;
+  const d = el.closest("details"); if (d) d.open = true;
+  el.closest("label")?.classList.add("erro");
+  el.scrollIntoView({ behavior: "smooth", block: "center" });
+  setTimeout(() => el.focus({ preventScroll: true }), 300);
+}
+
+function toast(msg) { const t = document.getElementById("toast"); t.textContent = msg; t.classList.add("ver"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("ver"), 2600); }
+
+/* =======================================================================
+   Busca de CNPJ (BrasilAPI). Nunca altera e-mail nem telefone.
+   ======================================================================= */
+async function buscarCnpj(automatico) {
+  const st = document.getElementById("status-cnpj");
+  const c = dig(estado.cliente.documento);
+  if (c.length !== 14) { st.className = "c6 status falha"; st.textContent = "Digite os 14 dígitos do CNPJ."; return; }
+  if (!cnpjValido(c)) { st.className = "c6 status falha"; st.textContent = "CNPJ inválido: confira os dígitos."; return; }
+  st.className = "c6 status"; st.textContent = "Consultando a Receita…";
+  try {
+    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 12000);
+    const r = await fetch(`https://brasilapi.com.br/api/cnpj/v1/${c}`, { signal: ctl.signal });
+    clearTimeout(to);
+    if (r.status === 404) throw new Error("CNPJ não encontrado na Receita.");
+    if (!r.ok) throw new Error("A consulta falhou (" + r.status + "). Preencha à mão.");
+    const d = await r.json();
+    const cl = estado.cliente;
+    const tipo = titulo(d.descricao_tipo_de_logradouro || "");
+    let logr = titulo(d.logradouro || "");
+    if (tipo && !logr.toLowerCase().startsWith(tipo.toLowerCase())) logr = `${tipo} ${logr}`;
+    cl.razao = d.razao_social || cl.razao;
+    if (d.nome_fantasia && !cl.fantasia) cl.fantasia = titulo(d.nome_fantasia);
+    cl.endereco = [logr, d.numero, titulo(d.complemento || "")].filter((x) => x && String(x).trim()).join(", ") || cl.endereco;
+    cl.bairro = titulo(d.bairro || "") || cl.bairro;
+    cl.cep = d.cep ? MASCARAS.cep(String(d.cep)) : cl.cep;
+    cl.cidade = titulo(d.municipio || "") || cl.cidade;
+    cl.uf = (d.uf || cl.uf || "").toUpperCase();
+    // Representante: sugere o sócio quando há um só e o campo está vazio (o CPF nunca vem da Receita).
+    if (!estado.rep.nome && Array.isArray(d.qsa) && d.qsa.length === 1) {
+      estado.rep.nome = titulo(d.qsa[0].nome_socio || "");
+      if (!estado.rep.cargo) estado.rep.cargo = d.qsa[0].qualificacao_socio || "";
+    }
+    renderFormulario(); salvarAuto();
+    if (automatico) { const em = document.querySelector('[data-k="cliente.email"]'); if (em && !em.value) em.focus(); }
+    const st2 = document.getElementById("status-cnpj");
+    st2.className = "c6 status ok";
+    st2.textContent = `Encontrado: ${d.razao_social}${d.descricao_situacao_cadastral ? " · situação " + d.descricao_situacao_cadastral : ""}. Endereço preenchido; e-mail e telefone continuam os do cliente.`;
+  } catch (err) {
+    st.className = "c6 status falha";
+    st.textContent = err.name === "AbortError" ? "A Receita não respondeu. Preencha à mão." : (err.message && !/fetch/i.test(err.message) ? err.message : "Sem conexão com a consulta. Preencha à mão.");
+  }
+}
+
+/* =======================================================================
+   Rascunhos: localStorage e arquivo .json
+   ======================================================================= */
+function listaRascunhos() { try { return JSON.parse(localStorage.getItem(CHAVE_LISTA) || "{}"); } catch (_) { return {}; } }
+function salvarRascunho() {
+  const n = estado.proposta.numero || "sem-numero";
+  const l = listaRascunhos();
+  l[n] = { salvo: new Date().toISOString(), cliente: estado.cliente.fantasia || estado.cliente.razao, dados: estado };
+  try { localStorage.setItem(CHAVE_LISTA, JSON.stringify(l)); toast(`Rascunho ${n} salvo neste aparelho.`); }
+  catch (_) { toast("Não foi possível salvar aqui. Use Exportar .json."); }
+}
+function abrirLista() {
+  const l = listaRascunhos(); const ul = document.getElementById("lista-rascunhos");
+  const ks = Object.keys(l).sort().reverse();
+  ul.innerHTML = ks.length ? ks.map((k) => `<li><span><b>${esc(k)}</b><br><small>${esc(l[k].cliente || "")} · ${new Date(l[k].salvo).toLocaleString("pt-BR")}</small></span><span><button class="btn peq" data-acao="abrir-rascunho" data-n="${esc(k)}">Abrir</button> <button class="btn peq lnk" data-acao="apagar-rascunho" data-n="${esc(k)}">Apagar</button></span></li>`).join("") : "<li>Nenhum rascunho salvo ainda.</li>";
+  const d = document.getElementById("dlg-rascunhos");
+  if (d.showModal) d.showModal(); else d.setAttribute("open", "");
+}
+function proximoNumero() {
+  const ano = new Date().getFullYear();
+  const ns = Object.keys(listaRascunhos()).map((k) => (new RegExp(`^MAR-${ano}-(\\d{3})$`).exec(k) || [])[1]).filter(Boolean).map(Number);
+  return `MAR-${ano}-${String((ns.length ? Math.max(...ns) : 0) + 1).padStart(3, "0")}`;
+}
+function exportarJson() {
+  const blob = new Blob([JSON.stringify(estado, null, 2)], { type: "application/json" });
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob);
+  a.download = `proposta-${estado.proposta.numero || "rascunho"}.json`;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+document.getElementById("arquivo-json").addEventListener("change", async (ev) => {
+  const f = ev.target.files[0]; if (!f) return;
+  try { carregar(JSON.parse(await f.text())); toast("Rascunho importado."); }
+  catch (_) { toast("Arquivo inválido: não é um rascunho de proposta."); }
+  ev.target.value = "";
+});
+
+/** Junta o rascunho com o modelo atual (campos novos ganham o valor padrão). */
+function carregar(dados) {
+  if (!dados || typeof dados !== "object" || !dados.proposta) throw new Error("rascunho inválido");
+  dados = clone(dados);
+  // Rascunho da 1ª versão: era sempre o modelo completo, com a lista de signatários escrita à mão.
+  if (!dados.modelo) { dados.modelo = "completo"; if (Array.isArray(dados.signatarios) && dados.signatarios.length) dados.sigAuto = false; }
+  const base = estadoVazio(dados.modelo);
+  const juntar = (b, d) => { if (Array.isArray(b)) return Array.isArray(d) ? d : b; if (b && typeof b === "object") { const o = { ...b }; for (const k of Object.keys(d || {})) o[k] = k in b ? juntar(b[k], d[k]) : d[k]; return o; } return d ?? b; };
+  estado = juntar(base, dados);
+  cnpjBuscado = dig(estado.cliente.documento);
+  estado.secoes = estado.secoes.map((s) => Object.assign(secoesBase()[1], { usarFrentes: false, numerar: false, itens: [], condAuto: false }, s, { id: s.id || novoId() }));
+  limparMensagens(); mostrarFormulario(); renderFormulario(); salvarAuto();
+}
+
+/* =======================================================================
+   Validação (antes de gerar)
+   ======================================================================= */
+function validar() {
+  const e = estado; const out = [];
+  const erro = (k, t) => out.push({ nivel: "erro", k, t });
+  const atencao = (k, t) => out.push({ nivel: "atencao", k, t });
+  const vazio = (k) => !String(ler(k) ?? "").trim();
+
+  // O mínimo: CNPJ, e-mail, telefone, quem assina (nome e CPF) e os produtos.
+  const doc = dig(e.cliente.documento);
+  if (!doc) erro("cliente.documento", "CNPJ (ou CPF) do cliente.");
+  else if (doc.length === 14 ? !cnpjValido(doc) : doc.length === 11 ? !cpfValido(doc) : true) erro("cliente.documento", "CNPJ/CPF do cliente inválido (dígito verificador).");
+  if (!emailValido(e.cliente.email)) erro("cliente.email", "E-mail do cliente.");
+  if (dig(e.cliente.telefone).length < 10) erro("cliente.telefone", "Telefone do cliente com DDD.");
+  if (vazio("rep.nome")) erro("rep.nome", "Nome de quem assina pelo cliente.");
+  if (!cpfValido(e.rep.cpf)) erro("rep.cpf", "CPF de quem assina inválido ou em branco.");
+  if (e.rep.email && !emailValido(e.rep.email)) erro("rep.email", "E-mail de quem assina inválido.");
+
+  if (!e.itens.length) erro("itens", "Marque pelo menos um produto.");
+  itensCalc().forEach((it, i) => {
+    const n = `Item ${i + 1}${it.nome ? ` (${it.nome})` : ""}`;
+    if (!String(it.codigo).trim()) erro(`itens.${i}.codigo`, `${n}: código do produto.`);
+    if (!String(it.nome).trim()) erro(`itens.${i}.nome`, `${n}: nome.`);
+    if (/[|]/.test(it.nome + it.codigo)) erro(`itens.${i}.nome`, `${n}: não use a barra vertical ( | ).`);
+    if (/(^|\s)\d{1,2}\.\s/.test(it.nome)) erro(`itens.${i}.nome`, `${n}: o nome não pode ter número seguido de ponto e espaço (ex.: “1. ”).`);
+    if (!it.parcelas) erro(`itens.${i}.parcelas`, `${n}: número de parcelas.`);
+    if (!it.valorN) erro(`itens.${i}.valor`, `${n}: valor por parcela.`);
+  });
+  const soma = Math.round(itensCalc().reduce((a, it) => a + it.parcelas * it.valorN, 0) * 100) / 100;
+  if (Math.abs(soma - totalGeral()) > 0.009) erro("itens", "A soma dos itens não bate com o total da proposta.");
+
+  // Já vêm preenchidos (padrões ou automáticos); só travam se alguém apagar.
+  if (!/^MAR-\d{4}-\d{3}$/.test(e.proposta.numero || "")) erro("proposta.numero", "Número da proposta no formato MAR-AAAA-NNN (em Mais opções).");
+  if (!e.proposta.emissao) erro("proposta.emissao", "Data de emissão (em Mais opções).");
+  if (!parseInt(e.proposta.validade, 10)) erro("proposta.validade", "Validade em dias (em Mais opções).");
+  if (vazio("pagamento.forma")) erro("pagamento.forma", "Forma de pagamento (em Mais opções).");
+  const dia = parseInt(e.pagamento.dia, 10);
+  if (!(dia >= 1 && dia <= 28)) erro("pagamento.dia", "Dia de vencimento de 1 a 28 (em Mais opções).");
+  if (e.pagamento.primeiro && dia && +e.pagamento.primeiro.slice(8, 10) !== dia) atencao("pagamento.primeiro", "O 1º vencimento não cai no dia de vencimento informado.");
+  if (e.vigencia.inicio === "data" && !e.vigencia.data) erro("vigencia.data", "Data de início da vigência.");
+  [["multa", "Multa por atraso"], ["juros", "Juros por atraso"], ["indice", "Índice de correção"], ["aviso", "Aviso prévio de rescisão"], ["multaResc", "Multa rescisória"], ["foro", "Foro"]]
+    .forEach(([k, r]) => { if (vazio("condicoes." + k)) erro("condicoes." + k, r + " (em Mais opções)."); });
+  if ((e.condicoes.despesas || "").length > 110) atencao("condicoes.despesas", "Despesas de terceiros: texto longo; será reduzido para caber numa linha.");
+
+  const sigs = signatarios();
+  if (e.sigAuto) {
+    if (!emailValido(sigs[1].email)) atencao("contratada.email", "E-mail da signatária da contratada em branco (em Padrões da MAR).");
+  } else {
+    if (!sigs.length) erro("signatarios", "Inclua pelo menos um signatário.");
+    sigs.forEach((s, i) => {
+      if (!String(s.nome).trim()) erro(`signatarios.${i}.nome`, `Signatário ${i + 1}: nome.`);
+      if (!emailValido(s.email)) erro(`signatarios.${i}.email`, `Signatário ${i + 1}: e-mail válido.`);
+      if (s.cpf && !cpfValido(s.cpf)) erro(`signatarios.${i}.cpf`, `Signatário ${i + 1}: CPF inválido.`);
+      if (/[|]/.test(s.nome + s.email)) erro(`signatarios.${i}.nome`, `Signatário ${i + 1}: não use a barra vertical ( | ).`);
+    });
+  }
+
+  // Dados da Receita: o AGE também consulta o CNPJ, então aqui só avisa.
+  if (doc.length === 14 && (vazio("cliente.razao") || vazio("cliente.endereco") || vazio("cliente.cidade")))
+    atencao("cliente.razao", "Razão social ou endereço em branco: clique em Buscar (o AGE também completa pela Receita).");
+  if (doc.length === 11 && (vazio("cliente.razao") || vazio("cliente.endereco"))) erro("cliente.razao", "Cliente pessoa física: preencha nome completo e endereço em “Dados da Receita”.");
+  if (e.cliente.uf && !/^[A-Z]{2}$/.test(e.cliente.uf)) erro("cliente.uf", "UF com 2 letras.");
+  return out;
+}
+
+function limparMensagens() { document.getElementById("mensagens").innerHTML = ""; document.querySelectorAll("label.campo.erro").forEach((l) => l.classList.remove("erro")); }
+function mostrarMensagens(lista) {
+  const erros = lista.filter((x) => x.nivel === "erro"); const at = lista.filter((x) => x.nivel !== "erro");
+  const li = (x) => `<li class="${x.nivel}"><a data-acao="ir-campo" data-k="${esc(x.k)}">${esc(x.t)}</a></li>`;
+  document.getElementById("mensagens").innerHTML = `<div class="msgs">${erros.length ? `<h3>Antes de gerar, corrija (${erros.length}):</h3><ul>${erros.map(li).join("")}</ul>` : ""}${at.length ? `<h3>Atenção (${at.length}):</h3><ul>${at.map(li).join("")}</ul>${erros.length ? "" : `<p><button class="btn rosa" data-acao="gerar-assim">Gerar mesmo assim</button></p>`}` : ""}</div>`;
+  lista.forEach((x) => document.querySelector(`[data-k="${CSS.escape(x.k)}"]`)?.closest("label")?.classList.add("erro"));
+  window.scrollTo({ top: 0, behavior: "smooth" });
+}
+
+/* =======================================================================
+   Montagem da proposta (páginas 810 × 1440 px = 607,5 × 1080 pt)
+   ======================================================================= */
+const SIMBOLO = `<svg class="simbolo" viewBox="0 0 14 28" aria-hidden="true"><path d="M7 1.5 12.5 12.5H1.5Z M1.5 15.5H12.5L7 26.5Z" fill="none" stroke="#111" stroke-width="1.3" stroke-linejoin="round"/></svg>`;
+const cli = (s) => String(s ?? "").replace(/\{cliente\}/g, estado.cliente.fantasia || estado.cliente.razao || "cliente");
+const t = (s) => esc(cli(s));
+
+function moldura(rotTopo) {
+  // Topo e rodapé vêm antes do conteúdo no HTML: assim o texto do rodapé não se mistura ao último campo do quadro.
+  return `<div class="topo">${SIMBOLO}<span class="rot">${t(rotTopo)}</span></div>
+    <div class="rodape"><span class="site">${esc(estado.contato.site)}</span>${SIMBOLO}</div>`;
+}
+function textoCorrido(s) {
+  if (!String(s || "").trim()) return "";
+  return `<div class="txt">${cli(s).split(/\n\s*\n/).map((par) => {
+    const linhas = par.split("\n").map((l) => l.trim()).filter(Boolean);
+    if (linhas.length && linhas.every((l) => /^[-•]\s+/.test(l))) return `<ul>${linhas.map((l) => `<li>${esc(l.replace(/^[-•]\s+/, ""))}</li>`).join("")}</ul>`;
+    return linhas.map((l) => (/^[-•]\s+/.test(l) ? `<ul><li>${esc(l.replace(/^[-•]\s+/, ""))}</li></ul>` : `<p>${esc(l)}</p>`)).join("");
+  }).join("")}</div>`;
+}
+const nota = (s) => (String(s || "").trim() ? `<div class="nota">${cli(s).split(/\n+/).map((l) => `<p>${esc(l)}</p>`).join("")}</div>` : "");
+const obs = (s) => (String(s || "").trim() ? `<p class="obs">${t(s)}</p>` : "");
+const titulo2 = (a, b) => `<h2 class="tit"><b>${t(a)}</b><span>${t(b)}</span></h2>`;
+function topicos(itens, numerar, compacto) {
+  const vis = (itens || []).filter((x) => (x.t || x.d || "").trim());
+  if (!vis.length) return "";
+  const temMarca = numerar || vis.some((x) => (x.m || "").trim());
+  return `<div class="itens${temMarca ? "" : " sem-marca"}${compacto || vis.length > 5 ? " compacto" : ""}">${vis.map((x, i) => `<div class="it">${temMarca ? `<span class="m">${esc((x.m || "").trim() || String(i + 1).padStart(2, "0"))}</span>` : ""}<div><h4>${t(x.t)}</h4>${x.d ? `<p>${t(x.d)}</p>` : ""}</div></div>`).join("")}</div>`;
+}
+
+function condicoesComerciais() {
+  const e = estado; const c = e.condicoes; const pv = primeiroVencimento(); const meses = mesesVigencia();
+  const inicio = e.vigencia.inicio === "data" ? `a partir de ${dataBr(e.vigencia.data)}` : "a partir da assinatura";
+  const l = [
+    `Vigência de ${meses} ${meses === 1 ? "mês" : "meses"}, ${inicio}. Pagamento por ${/^[A-Z]+$/.test(e.pagamento.forma) ? e.pagamento.forma : e.pagamento.forma.toLowerCase()}, com vencimento todo dia ${parseInt(e.pagamento.dia, 10)}${pv ? ` e 1º vencimento em ${dataBr(pv)}` : ""}.`,
+    `Atrasos sujeitos a multa de ${c.multa}, juros de ${c.juros} e correção pelo ${c.indice}.`,
+    `Rescisão com aviso prévio de ${c.aviso}; multa rescisória de ${c.multaResc} para rescisão antecipada imotivada pela contratante.`,
+    c.despesas && !/^n[ãa]o h[áa]/i.test(c.despesas) ? `Despesas de terceiros fora do valor: ${c.despesas}.`.replace(/\.\.$/, ".") : "",
+    `Foro de ${c.foro}.`,
+  ].filter(Boolean);
+  return `<h4 style="font-size:18.5px;margin:0 0 10px">Condições comerciais</h4><div class="txt"><ul>${l.map((x) => `<li>${esc(x)}</li>`).join("")}</ul></div>`;
+}
+
+function paginaCapa() {
+  const e = estado; const p = e.programa; const simples = e.modelo === "simplificado";
+  const nomes = e.itens.map((i) => i.nome).filter(Boolean);
+  const sub = simples ? e.simples.subtitulo : p.subtitulo;
+  const linha = simples ? (nomes.length <= 4 ? nomes.join(" · ") : `${nomes.length} soluções da MAR`) : p.frentesLinha;
+  const ciclo = simples ? "" : p.ciclo;
+  return `<section class="pagina capa">
+    <div class="topo">${SIMBOLO}<span class="rot">MAR · ${esc(dataCapa(e.proposta.emissao))}</span></div>
+    <div class="rodape"><span class="site">${esc(e.contato.site)}</span>${SIMBOLO}</div>
+    <div class="slogan">${titulo2(p.slogan1, p.slogan2)}<span class="selo">PROPOSTA</span></div>
+    <div class="prog">
+      <h2>${t(nomePrograma())}</h2>
+      ${sub ? `<p class="sub">${t(sub)}</p>` : ""}
+      ${linha ? `<p class="fr">${t(linha)}</p>` : ""}
+      ${ciclo ? `<p class="ci">${t(ciclo)}</p>` : ""}
+      <p class="num">Proposta nº <b>${esc(e.proposta.numero)}</b> · para ${esc(nomeCliente())}</p>
+    </div></section>`;
+}
+
+function paginaSecao(s, rotulo) {
+  let meio = "";
+  if (s.tipo === "investimento") {
+    const calc = itensCalc();
+    const mensais = calc.filter((x) => x.cobranca === "Mensal").length;
+    const linhas = calc.map((it) => {
+      const desc = it.cobranca === "Mensal"
+        ? `${it.parcelas} ${it.parcelas === 1 ? "mensalidade" : "mensalidades"} de ${brl(it.valorN)}${mensais > 1 || estado.modelo === "simplificado" ? ` · ${cli(it.nome)}` : ""}`
+        : it.parcelas === 1 ? cli(it.nome) : `${cli(it.nome)} · ${it.parcelas} parcelas de ${brl(it.valorN)}`;
+      return `<div class="l"><span>${esc(desc)}</span><b>${brl(it.total)}</b></div>`;
+    }).join("");
+    meio = `<p class="inv-rot">${t(s.rotuloValor)}</p><p class="inv-valor${calc.length > 10 ? " menor" : ""}">${brl(totalGeral())}</p>
+      <div class="inv-tab${calc.length > 6 ? " compacto" : ""}${calc.length > 12 ? " muito" : ""}">${linhas}<div class="l t"><span>${estado.modelo === "simplificado" ? "Total" : "Total do programa"}</span><b>${brl(totalGeral())}</b></div></div>
+      ${obs(s.obs)}${nota(s.nota)}${textoCorrido(s.texto)}`;
+    return pagina(s, rotulo, meio);
+  }
+  if (s.tipo === "convite") {
+    const c = estado.contato; const pr = estado.proposta;
+    meio = `${textoCorrido(s.texto)}${s.condAuto ? condicoesComerciais() : ""}
+      <div class="contato"><p class="r">FALE COM A MAR</p>
+        ${c.site ? `<p>${esc(c.site)}</p>` : ""}${c.email ? `<p>${esc(c.email)}</p>` : ""}${c.telefone ? `<p>${esc(c.telefone)}</p>` : ""}</div>
+      <p class="obs">Proposta nº ${esc(pr.numero)}, válida por ${parseInt(pr.validade, 10)} dias corridos a partir de ${esc(dataExtenso(pr.emissao))}. Valores e condições sujeitos à contratação formal.</p>
+      ${nota(s.nota)}${obs(s.obs)}
+      <div class="assinatura-mar"><b>${esc(c.assinatura)}</b><span>${esc(c.frase)}</span></div>`;
+    return pagina(s, rotulo, meio);
+  }
+  const itens = s.usarFrentes ? estado.frentes : s.itens;
+  meio = `${topicos(itens, s.usarFrentes ? true : s.numerar)}${s.condAuto ? condicoesComerciais() : ""}${textoCorrido(s.texto)}${nota(s.nota)}${obs(s.obs)}`;
+  return pagina(s, rotulo, meio);
+}
+function pagina(s, rotulo, meio) {
+  return `<section class="pagina">${moldura(s.topo)}<div class="conteudo">
+    <p class="rotulo-secao">${t(rotulo)}</p>${s.t1 || s.t2 ? titulo2(s.t1, s.t2) : ""}${s.lead ? `<p class="lead">${t(s.lead)}</p>` : ""}${meio}</div></section>`;
+}
+
+/* ------------------- Proposta simplificada (produtos avulsos) ------------------- */
+const POR_PAGINA = 6;
+function paginasSimples() {
+  const sp = estado.simples;
+  const prods = estado.itens.map((it, i) => ({ m: String(i + 1).padStart(2, "0"), t: it.nome, d: it.desc || "" }));
+  const pags = [];
+  for (let i = 0; i < Math.max(prods.length, 1); i += POR_PAGINA) {
+    const parte = prods.slice(i, i + POR_PAGINA);
+    const primeira = i === 0; const ultima = i + POR_PAGINA >= prods.length;
+    pags.push(pagina(
+      { topo: sp.topo1, t1: primeira ? sp.t1 : "", t2: primeira ? sp.t2 : "", lead: primeira ? sp.lead1 : "" },
+      `01 / ${sp.rot1}${primeira ? "" : " (continuação)"}`,
+      `${topicos(parte, true)}${ultima ? nota(sp.nota1) : ""}`));
+  }
+  pags.push(paginaSecao({ tipo: "investimento", topo: sp.topo2, t1: sp.t1i, t2: sp.t2i, rotuloValor: sp.rotuloValor, obs: sp.obs2 }, `02 / ${sp.rot2}`));
+  pags.push(paginaSecao({ tipo: "convite", condAuto: true, topo: sp.topo3, t1: sp.t1c, t2: sp.t2c, texto: sp.texto3 }, `03 / ${sp.rot3}`));
+  return pags;
+}
+
+/* ------------------- Quadro-resumo (molde lido pelo AGE) -------------------
+   Rótulos com a grafia exata do molde, um campo por linha, itens e
+   signatários numerados e separados por " | ", valores "R$ 13.460,00". */
+function quadroLinhas() {
+  const e = estado; const cl = e.cliente; const r = e.rep;
+  const v = (x) => String(x ?? "").replace(/\s+/g, " ").trim();
+  const ouFalta = (x) => v(x) || "[FALTA]";
+  const opcional = (x) => v(x) || "—";
+  const docFmt = dig(cl.documento).length === 14 ? MASCARAS.cnpj(cl.documento) : MASCARAS.cpf(cl.documento);
+  const meses = mesesVigencia();
+  return [
+    ["PROPOSTA", [
+      ["Proposta nº", v(e.proposta.numero)],
+      ["Data de emissão", dataBr(e.proposta.emissao)],
+      ["Validade", `${parseInt(e.proposta.validade, 10)} dias`],
+      ["Responsável comercial", ouFalta(e.proposta.responsavel)]]],
+    ["CONTRATANTE", [
+      ["Razão social", ouFalta(cl.razao)], ["Nome fantasia", opcional(cl.fantasia)], ["CNPJ/CPF", ouFalta(docFmt)],
+      ["Endereço", ouFalta(cl.endereco)], ["Bairro", ouFalta(cl.bairro)], ["CEP", ouFalta(cl.cep)],
+      ["Cidade/UF", v(cl.cidade) && v(cl.uf) ? `${v(cl.cidade)}/${v(cl.uf)}` : "[FALTA]"],
+      ["E-mail", ouFalta(cl.email).toLowerCase()], ["Telefone", ouFalta(cl.telefone)]]],
+    ["REPRESENTANTE LEGAL", [
+      ["Nome", ouFalta(r.nome)], ["CPF", ouFalta(MASCARAS.cpf(r.cpf))],
+      [["RG", ouFalta(r.rg)], ["Órgão", ouFalta(r.orgao)]],
+      ["Cargo", ouFalta(r.cargo)]]],
+    ["SIGNATÁRIOS", signatarios().map((s, i) => `${i + 1}. ${ouFalta(s.nome)} | ${ouFalta(s.email).toLowerCase()} | ${s.cpf ? MASCARAS.cpf(s.cpf) : "[FALTA]"} | ${v(s.funcao) || "Contratante"}`)],
+    ["ITENS", [
+      ...itensCalc().map((it, i) => `${i + 1}. ${v(it.codigo).toUpperCase()} | ${v(cli(it.nome))} | ${it.cobranca} | ${it.parcelas} ${it.parcelas === 1 ? "parcela" : "parcelas"} | ${brl(it.valorN)} por parcela | ${brl(it.total)} total`),
+      ["Total da proposta", brl(totalGeral())]]],
+    ["PAGAMENTO", [
+      ["Forma de pagamento", ouFalta(e.pagamento.forma)], ["Dia de vencimento", String(parseInt(e.pagamento.dia, 10) || "[FALTA]")],
+      ["1º vencimento", dataBr(primeiroVencimento()) || "[FALTA]"], ["Observação", opcional(cli(e.pagamento.obs))]]],
+    ["VIGÊNCIA", [
+      ["Início", e.vigencia.inicio === "data" ? dataBr(e.vigencia.data) || "[FALTA]" : "Na assinatura"],
+      ["Duração", `${meses} ${meses === 1 ? "mês" : "meses"}`]]],
+    ["CONDIÇÕES", [
+      ["Multa por atraso", ouFalta(e.condicoes.multa)], ["Juros por atraso", ouFalta(e.condicoes.juros)], ["Índice de correção", ouFalta(e.condicoes.indice)],
+      ["Aviso prévio de rescisão", ouFalta(e.condicoes.aviso)], ["Multa rescisória", ouFalta(e.condicoes.multaResc)], ["Foro", ouFalta(e.condicoes.foro)],
+      ["Despesas de terceiros (fora do valor)", v(e.condicoes.despesas) || "Não há"]]],
+  ];
+}
+/** Texto puro do quadro, igual ao molde (usado também para conferência). */
+function quadroTexto() {
+  const ls = [`${numeroQuadro()} / QUADRO-RESUMO DE CONTRATAÇÃO`, ""];
+  quadroLinhas().forEach(([tit, linhas]) => {
+    ls.push(tit);
+    linhas.forEach((l) => ls.push(typeof l === "string" ? l : Array.isArray(l[0]) ? l.map(([a, b]) => `${a}: ${b}`).join(" ") : `${l[0]}: ${l[1]}`));
+    ls.push("");
+  });
+  return ls.join("\n").trim();
+}
+function numeroQuadro() {
+  if (estado.modelo === "simplificado") return "04";
+  return String(estado.secoes.filter((s) => s.incluir && s.numerada).length + 1).padStart(2, "0");
+}
+function paginaQuadro() {
+  const lin = (l) => {
+    if (typeof l === "string") return `<p class="ql">${esc(l)}</p>`;
+    const par = Array.isArray(l[0]) ? l : [l];
+    return `<p class="ql">${par.map(([a, b]) => `<span class="r">${esc(a)}:</span> ${esc(b)}`).join(" ")}</p>`;
+  };
+  const n = estado.itens.length + signatarios().length;
+  return `<section class="pagina quadro${n > 7 ? " denso" : ""}${n > 14 ? " muito" : ""}">${moldura("Quadro-resumo")}<div class="conteudo">
+    <p class="q-titulo">${numeroQuadro()} / QUADRO-RESUMO DE CONTRATAÇÃO</p>
+    ${titulo2(estado.quadro.t1, estado.quadro.t2)}${estado.quadro.lead ? `<p class="lead">${t(estado.quadro.lead)}</p>` : ""}
+    ${quadroLinhas().map(([tit, linhas]) => `<div class="qb"><h3>${tit}</h3>${linhas.map(lin).join("")}</div>`).join("")}
+  </div></section>`;
+}
+
+function montarDocumento() {
+  const pags = [paginaCapa()];
+  if (estado.modelo === "simplificado") pags.push(...paginasSimples());
+  else {
+    let n = 0;
+    estado.secoes.filter((s) => s.incluir).forEach((s) => {
+      const rot = s.numerada ? `${String(++n).padStart(2, "0")} / ${s.rotulo}` : s.rotulo;
+      pags.push(paginaSecao(s, rot));
+    });
+  }
+  pags.push(paginaQuadro());
+  return pags.join("");
+}
+
+/** Linhas do quadro que não cabem na largura diminuem a fonte (cada campo fica numa linha só). */
+function ajustarLinhas(raiz) {
+  raiz.querySelectorAll(".ql").forEach((el) => {
+    let fs = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth + 0.5 && fs > 6.5) { fs -= 0.25; el.style.fontSize = fs + "px"; }
+  });
+}
+/** Páginas cujo conteúdo passa da área útil. */
+function paginasVazadas(raiz) {
+  const r = [];
+  raiz.querySelectorAll(".pagina").forEach((p, i) => {
+    const c = p.querySelector(".conteudo");
+    const vazou = c && c.scrollHeight > c.clientHeight + 1;
+    p.classList.toggle("vazou", !!vazou);
+    if (vazou) r.push(i + 1);
+  });
+  return r;
+}
+function ajustarZoom() {
+  // No celular a página larga pode inflar innerWidth: usa a menor largura conhecida da tela.
+  const largura = Math.min(window.innerWidth, document.documentElement.clientWidth || Infinity, (window.visualViewport && window.visualViewport.width) || Infinity, screen.width || Infinity);
+  const z = Math.min(1, (largura - 20) / 810);
+  document.getElementById("documento").style.setProperty("--z", z.toFixed(4));
+}
+
+function mostrarFormulario() { document.getElementById("previa").classList.add("oculto"); document.getElementById("app").classList.remove("oculto"); document.getElementById("barra-celular").classList.remove("oculto"); }
+
+/** Monta as páginas na prévia. Devolve as páginas que vazaram. */
+async function montar() {
+  const doc = document.getElementById("documento");
+  doc.style.setProperty("--z", "1");
+  doc.innerHTML = montarDocumento();
+  document.getElementById("app").classList.add("oculto");
+  document.getElementById("barra-celular").classList.add("oculto");
+  document.getElementById("previa").classList.remove("oculto");
+  try { if (document.fonts && document.fonts.ready) await Promise.race([document.fonts.ready, new Promise((r) => setTimeout(r, 3000))]); } catch (_) { /* segue */ }
+  ajustarLinhas(doc);
+  const vaz = paginasVazadas(doc);
+  document.getElementById("aviso-previa").textContent = vaz.length
+    ? `Atenção: o texto não cabe na(s) página(s) ${vaz.join(", ")} (marcadas em rosa). Encurte os textos dessas seções.`
+    : "Na janela de impressão escolha “Salvar como PDF”, sem margens e com gráficos de fundo.";
+  ajustarZoom();
+  window.scrollTo(0, 0);
+  return vaz;
+}
+
+async function gerar(imprimir, ignorarAtencao) {
+  limparMensagens();
+  const lista = validar();
+  const erros = lista.filter((x) => x.nivel === "erro");
+  if (erros.length || (lista.length && !ignorarAtencao)) { mostrarFormulario(); mostrarMensagens(lista); return { ok: false, avisos: lista }; }
+  const vaz = await montar();
+  if (imprimir && !vaz.length) setTimeout(() => window.print(), 350);
+  return { ok: true, vazou: vaz };
+}
+
+window.addEventListener("resize", () => { if (!document.getElementById("previa").classList.contains("oculto")) ajustarZoom(); });
+
+/* API para automação (testes e script de PDF). */
+window.MarProposta = {
+  exemplo: estadoExemplo,
+  exemploSimples: estadoExemploSimples,
+  catalogo: () => clone(CATALOGO),
+  itemDoCatalogo,
+  vazio: estadoVazio,
+  estado: () => clone(estado),
+  carregar,
+  validar,
+  quadroTexto,
+  montar: async (dados) => { if (dados) carregar(dados); const avisos = validar(); const vazou = await montar(); window.__propostaPronta = true; return { avisos, vazou, paginas: document.querySelectorAll("#documento .pagina").length }; },
+};
+
+/* Início: retoma o último rascunho deste aparelho. */
+(function iniciar() {
+  try { const s = localStorage.getItem(CHAVE_ATUAL); if (s) { carregar(JSON.parse(s)); return; } } catch (_) { /* sem armazenamento */ }
+  estado.proposta.numero = proximoNumero();
+  renderFormulario();
+})();
+</script>
+</body>
+</html>
